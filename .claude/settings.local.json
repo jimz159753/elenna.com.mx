@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx --yes playwright screenshot --wait-for-timeout=1500 --viewport-size=1280,900 http://localhost:5173 \"C:/Users/LUISJI~1/AppData/Local/Temp/claude/c--Users-Luis-Jimenez-repos-elenna-prox/497741db-6d2d-4078-86f9-1784822382a0/scratchpad/elenna-live.png\")",
+      "Read(//tmp/**)",
+      "Bash(curl -sv http://localhost:5173)",
+      "Bash(npx --yes playwright screenshot --wait-for-timeout=1500 --viewport-size=1280,900 http://localhost:5174 \"C:/Users/LUISJI~1/AppData/Local/Temp/claude/c--Users-Luis-Jimenez-repos-elenna-prox/497741db-6d2d-4078-86f9-1784822382a0/scratchpad/elenna-live.png\")"
+    ]
+  }
+}

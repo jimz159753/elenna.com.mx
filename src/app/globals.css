@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-tinta: #1b1a16;
+  --color-gris: #6f6c64;
+  --color-linea: #dedbd3;
+  --color-lienzo: #f8f7f4;
+  --color-olivo: #4c4726;
+  --color-arena: #e4d6c2;
+  --font-serif: var(--fuente-serif), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--fuente-sans), Archivo, "Helvetica Neue", Arial, sans-serif;
+  --breakpoint-xs: 26rem;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  body {
+    background: #fff;
+    color: var(--color-tinta);
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    line-height: 1.35;
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 1.5px solid currentColor;
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--color-arena);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+/* Etiqueta: la sans extendida en mayúsculas de menús, botones y fichas */
+@utility etiqueta {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-stretch: 118%;
+  font-weight: 500;
+  letter-spacing: 0.035em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+@utility titular {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 0.98;
+}
+
+@utility enlace {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: opacity 0.2s;
+  &:hover {
+    opacity: 0.6;
+  }
+}
+
+@utility boton {
+  display: flex;
+  min-height: 2.875rem;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-tinta);
+  padding: 0.75rem 1.5rem;
+  color: #fff;
+  text-align: center;
+  transition: background-color 0.2s;
+  &:hover {
+    background: var(--color-olivo);
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+@utility campo {
+  width: 100%;
+  border-bottom: 1px solid var(--color-tinta);
+  border-radius: 0;
+  background: transparent;
+  padding-block: 0.5rem;
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  outline: none;
+  &:focus {
+    box-shadow: 0 1px 0 var(--color-tinta);
+  }
+  &[aria-invalid="true"] {
+    border-color: #9b2c1f;
+  }
+}
+
+@utility sin-barra {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* El logo se usa como máscara para poder pintarlo en cualquier color */
+.logo {
+  aspect-ratio: 481 / 92;
+  background: currentColor;
+  mask: url("/logo-elenna.png") center / contain no-repeat;
+}
+
+/* Paneles laterales y superiores (<dialog>) */
+.panel {
+  transition:
+    transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+    overlay 0.4s allow-discrete,
+    display 0.4s allow-discrete;
+  transform: var(--fuera);
+  &[open] {
+    transform: none;
+    @starting-style {
+      transform: var(--fuera);
+    }
+  }
+  &::backdrop {
+    background: rgb(27 26 22 / 0);
+    transition:
+      background-color 0.4s,
+      overlay 0.4s allow-discrete,
+      display 0.4s allow-discrete;
+  }
+  &[open]::backdrop {
+    background: rgb(27 26 22 / 0.35);
+    @starting-style {
+      background: rgb(27 26 22 / 0);
+    }
+  }
+}
+
+.desfile {
+  animation: desfile 60s linear infinite;
+  &[data-pausa="true"],
+  &:hover,
+  &:focus-within {
+    animation-play-state: paused;
+  }
+}
+@keyframes desfile {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.acercar {
+  animation: acercar 9s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+}
+@keyframes acercar {
+  from {
+    transform: scale(1.06);
+  }
+}
+
+/* Collage: las fotos se desplazan a distinto ritmo donde el navegador lo permite */
+@supports (animation-timeline: view()) {
+  .flota {
+    animation: flota linear both;
+    animation-timeline: view();
+  }
+  @keyframes flota {
+    from {
+      translate: 0 var(--recorrido, 3rem);
+    }
+    to {
+      translate: 0 calc(var(--recorrido, 3rem) * -1);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desfile,
+  .acercar,
+  .flota {
+    animation: none;
+  }
+  .panel,
+  .panel::backdrop {
+    transition: none;
+  }
+}

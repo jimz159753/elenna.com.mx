@@ -1,75 +1,65 @@
-# React + TypeScript + Vite
+# ELENNA
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Tienda en línea de ELENNA (bolsas de piel y ropa de lino), hecha con Next.js 16, React 19, TypeScript y Tailwind CSS 4, PostgreSQL y Mercado Pago (Checkout Pro).
 
-Currently, two official plugins are available:
+## Empezar
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Necesitas Node.js 20.9 o superior.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Abre http://localhost:3000. Para la versión de producción: `npm run build` y `npm start`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Sin base de datos, `npm run dev` muestra productos de ejemplo y el checkout no cobra. Para usar una base de datos,
+copia `.env.example` como `.env.local`, llena `DATABASE_URL` y aplica las tablas:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+node --env-file=.env.local db/migrar.mjs
 ```
+
+## Variables
+
+| Variable | Para qué |
+| --- | --- |
+| `DATABASE_URL` | Conexión a PostgreSQL. Obligatoria en producción. |
+| `MERCADOPAGO_ACCESS_TOKEN` | Access Token de Mercado Pago. Sin él, el checkout queda en modo de prueba. |
+| `MERCADOPAGO_WEBHOOK_SECRET` | Firma secreta de los Webhooks. Sin ella se rechazan los avisos de pago. |
+| `SITIO_URL` | Dirección pública con dominio propio. En Railway se detecta sola si no se define. |
+
+En Mercado Pago, configura el Webhook con el evento "Order" y la dirección `https://TU-DOMINIO/api/mercadopago`.
+
+## Railway
+
+`railway.json` ya define la compilación, las migraciones previas a cada despliegue (`npm run migrar`) y la revisión de
+salud (`/api/salud`). Hace falta un servicio PostgreSQL y la variable `DATABASE_URL=${{Postgres.DATABASE_URL}}`.
+
+## Dónde cambiar cada cosa
+
+| Qué | Dónde |
+| --- | --- |
+| Productos, precios y existencias | Tabla `productos` (importes en centavos) |
+| Pedidos | Tablas `pedidos` y `pedido_lineas` |
+| Cambios de estructura | Un archivo nuevo en `db/migraciones`; no edites los ya aplicados |
+| Categorías y colores | `src/lib/catalogo.ts` |
+| Envío, plazos, cambios, Instagram, dominio | `src/lib/sitio.ts` |
+| Portada | `src/app/page.tsx` |
+| Colores, tipografía y botones | `src/app/globals.css` |
+| Pedido y cobro | `src/app/checkout/acciones.ts`, `src/lib/pedidos.ts` |
+
+### Imágenes
+
+Cada producto tiene tres fotos opcionales en proporción 4:5: `imagen` (la pieza sola), `escena` (ambiente) y `textura`
+(acercamiento). Guarda el archivo en `public/img` y escribe su ruta en la tabla, por ejemplo `/img/productos/luisa.webp`.
+Si falta la foto, la tienda muestra el logo.
+
+## Antes de publicar
+
+- [ ] Completar fotos, descripciones, colores y tallas de los productos, y cambiar las fotos provisionales de portada.
+- [ ] Confirmar costo de envío, plazos y política de cambios (`src/lib/sitio.ts`).
+- [ ] Hacer una compra con credenciales de prueba de Mercado Pago y después cambiar a las de producción.
+- [ ] Conectar el boletín (`src/components/Boletin.tsx`).
+- [ ] Escribir el aviso de privacidad y los términos (`src/app/legal/[doc]/page.tsx`).
+- [ ] Poner `publicada: true` en `src/lib/sitio.ts` para que los buscadores indexen la tienda.

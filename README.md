@@ -59,7 +59,7 @@ salud (`/api/salud`). Hace falta un servicio PostgreSQL y la variable `DATABASE_
 
 Cada producto tiene tres fotos opcionales en proporción 4:5: `imagen` (la pieza sola), `escena` (ambiente) y `textura`
 (acercamiento). Guarda el archivo en `public/img` y escribe su ruta en la tabla, por ejemplo `/img/productos/luisa.webp`.
-Si falta la foto, la tienda muestra el logo.
+Si falta la foto, la tienda muestra el logo. La columna `fotos` guarda más vistas de la pieza, en orden.
 
 ## Antes de publicar
 

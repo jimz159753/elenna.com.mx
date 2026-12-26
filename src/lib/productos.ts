@@ -14,7 +14,7 @@ export const obtenerProductos = cache(async (): Promise<Producto[]> => {
   if (!hayBaseDeDatos() && process.env.NODE_ENV === "development") return productosDemo;
   const filas = await db()<Fila[]>`
     select slug, modelo, nombre, coleccion, tipo, color, precio, descripcion, detalles, tallas,
-           imagen, escena, textura, existencias
+           imagen, escena, textura, fotos, existencias
     from productos where activo order by orden, id`;
   return filas.map((p) => ({ ...p, edicion: edicion(p.coleccion, p.color), agotado: p.existencias === 0 }));
 });

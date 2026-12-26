@@ -169,6 +169,7 @@ export const productosDemo: Producto[] = [0, 1, 2, 3].flatMap((i) =>
         imagen: `/img/productos/${id}-${color}.webp`,
         escena: `/img/pdp/${id}-${color}.webp`,
         textura: `/img/textura/${material}-${color}.webp`,
+        fotos: [],
         existencias: existenciasDemo[`${id}-${color}`] ?? null,
         agotado: existenciasDemo[`${id}-${color}`] === 0,
       };

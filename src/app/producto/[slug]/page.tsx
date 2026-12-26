@@ -74,6 +74,21 @@ function Galeria({ p }: { p: Producto }) {
           />
         </div>
       )}
+      {p.fotos.length > 0 && (
+        <div className="contents lg:grid lg:grid-cols-2">
+          {p.fotos.map((foto, i) => (
+            <div key={foto} className={`${marco} bg-lienzo`}>
+              <Image
+                src={foto}
+                alt={`${nombre}, foto ${i + 2}`}
+                fill
+                sizes="(min-width: 64rem) 25vw, 88vw"
+                className="object-contain p-6"
+              />
+            </div>
+          ))}
+        </div>
+      )}
       {p.textura && (
         <div className={marco}>
           <Image

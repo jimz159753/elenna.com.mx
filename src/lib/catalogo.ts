@@ -18,6 +18,8 @@ export type Producto = {
   imagen: string | null;
   escena: string | null;
   textura: string | null;
+  /** Más fotos de la pieza, además de `imagen`. */
+  fotos: string[];
   /** Piezas que quedan; null = sin límite. */
   existencias: number | null;
   agotado: boolean;
@@ -34,6 +36,9 @@ export const colores: Record<string, { nombre: string; hex: string }> = {
   terracota: { nombre: "Terracota", hex: "#b0694a" },
   blanco: { nombre: "Blanco", hex: "#f0ece2" },
   hueso: { nombre: "Hueso", hex: "#d3c8b5" },
+  rojo: { nombre: "Rojo", hex: "#a3211f" },
+  morado: { nombre: "Morado", hex: "#432a4d" },
+  cafe: { nombre: "Café", hex: "#7a5634" },
 };
 
 export const tipos: Record<Coleccion, { id: string; nombre: string }[]> = {

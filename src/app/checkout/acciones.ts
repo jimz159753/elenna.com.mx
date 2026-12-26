@@ -60,6 +60,10 @@ async function iniciarPago(valores: Record<string, string>, lineas: Linea[], sub
   });
   if (!id) return null;
 
+  // La tienda no tiene cuentas: cuenta como registro el primer pedido hecho con ese correo, que puede ser este.
+  const [{ registro }] = await db()<{ registro: Date }[]>`
+    select min(creado) as registro from pedidos where lower(correo) = lower(${valores.correo})`;
+
   const regreso = `${urlTienda()}/pedido/${id}`;
   const orden = await ordenes().create({
     body: {
@@ -69,16 +73,22 @@ async function iniciarPago(valores: Record<string, string>, lineas: Linea[], sub
       external_reference: id,
       total_amount: importe(total),
       description: `Compra en ${sitio.nombre}`,
-      payer: { email: valores.correo },
+      payer: { email: valores.correo, first_name: valores.nombre, last_name: valores.apellidos },
       items: [
         ...lineas.map(({ producto: p, talla, cantidad }) => ({
           title: [p.nombre, p.color, talla && `talla ${talla}`].filter(Boolean).join(", "),
           unit_price: importe(p.precio),
           quantity: cantidad,
+          category_id: "fashion",
         })),
-        ...(envio ? [{ title: "Envío", unit_price: importe(envio), quantity: 1 }] : []),
+        ...(envio ? [{ title: "Envío", unit_price: importe(envio), quantity: 1, category_id: "others" }] : []),
       ],
-      config: { online: { success_url: regreso, pending_url: regreso, failure_url: regreso, auto_return: "approved" } },
+      additional_info: { "payer.registration_date": registro.toISOString() },
+      config: {
+        // Nombre que ve el cliente en el estado de cuenta de su tarjeta.
+        statement_descriptor: sitio.nombre,
+        online: { success_url: regreso, pending_url: regreso, failure_url: regreso, auto_return: "approved" },
+      },
     },
     requestOptions: { idempotencyKey: id },
   });

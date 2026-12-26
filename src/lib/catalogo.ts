@@ -18,6 +18,8 @@ export type Producto = {
   imagen: string | null;
   escena: string | null;
   textura: string | null;
+  /** Piezas que quedan; null = sin límite. */
+  existencias: number | null;
   agotado: boolean;
 };
 

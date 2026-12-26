@@ -149,6 +149,9 @@ const modelos: Modelo[] = [
   },
 ];
 
+/** Una agotada y otra con pocas piezas, para ver esos dos casos. */
+const existenciasDemo: Record<string, number> = { "duna-olivo": 0, "alma-camel": 2 };
+
 /** Primero el color principal de cada modelo, luego el segundo, etc. */
 export const productosDemo: Producto[] = [0, 1, 2, 3].flatMap((i) =>
   modelos
@@ -166,7 +169,8 @@ export const productosDemo: Producto[] = [0, 1, 2, 3].flatMap((i) =>
         imagen: `/img/productos/${id}-${color}.webp`,
         escena: `/img/pdp/${id}-${color}.webp`,
         textura: `/img/textura/${material}-${color}.webp`,
-        agotado: false,
+        existencias: existenciasDemo[`${id}-${color}`] ?? null,
+        agotado: existenciasDemo[`${id}-${color}`] === 0,
       };
     }),
 );

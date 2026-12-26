@@ -3,9 +3,10 @@ import { Archivo, Cormorant_Garamond } from "next/font/google";
 import { Suspense } from "react";
 import { Cabecera } from "@/components/Cabecera";
 import { CatalogoProvider } from "@/components/CatalogoProvider";
+import { CatalogoVivo } from "@/components/CatalogoVivo";
 import { PanelBolsa } from "@/components/PanelBolsa";
 import { Pie } from "@/components/Pie";
-import { obtenerProductos } from "@/lib/productos";
+import { obtenerProductos, versionCatalogo } from "@/lib/productos";
 import { sitio } from "@/lib/sitio";
 import "./globals.css";
 
@@ -44,6 +45,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="contenido">{children}</main>
           <Pie />
           <PanelBolsa />
+          <Suspense>
+            <CatalogoVivo version={obtenerProductos().then(versionCatalogo)} />
+          </Suspense>
         </CatalogoProvider>
       </body>
     </html>

@@ -17,6 +17,7 @@ import { Panel } from "./Panel";
 
 function Linea({ l }: { l: LineaConProducto }) {
   const { producto: p, slug, talla, cantidad } = l;
+  const quedan = p.existencias ?? Infinity;
   return (
     <li className="flex gap-4 border-b border-linea py-5">
       <Link href={`/producto/${slug}`} onClick={cerrarBolsa} className="relative aspect-[4/5] w-24 shrink-0 bg-lienzo">
@@ -31,6 +32,9 @@ function Linea({ l }: { l: LineaConProducto }) {
         </div>
         <p className="text-gris">{p.edicion}</p>
         {talla && <p className="text-gris">Talla {talla}</p>}
+        {cantidad > quedan && (
+          <p className="text-[#9b2c1f]">{p.agotado ? "Agotada" : `Solo quedan ${quedan}`}</p>
+        )}
         <div className="mt-auto flex items-center justify-between pt-3">
           <div className="flex items-center border border-linea">
             <button
@@ -45,7 +49,7 @@ function Linea({ l }: { l: LineaConProducto }) {
             <button
               type="button"
               aria-label={`Agregar una pieza de ${p.nombre}`}
-              disabled={cantidad >= MAX_POR_LINEA}
+              disabled={cantidad >= Math.min(MAX_POR_LINEA, quedan)}
               onClick={() => cambiarCantidad(slug, talla, cantidad + 1)}
               className="size-10 disabled:opacity-30"
             >
@@ -62,7 +66,7 @@ function Linea({ l }: { l: LineaConProducto }) {
 }
 
 function Contenido() {
-  const { lineas, piezas, subtotal } = useBolsa();
+  const { lineas, piezas, subtotal, faltan } = useBolsa();
   const falta = sitio.envio.gratisDesde - subtotal;
 
   return (
@@ -95,9 +99,15 @@ function Contenido() {
               <span>Subtotal</span>
               <span className="font-semibold">{precio(subtotal)}</span>
             </p>
-            <Link href="/checkout" onClick={cerrarBolsa} className="etiqueta boton">
-              Finalizar compra
-            </Link>
+            {faltan ? (
+              <p role="status" className="text-[#9b2c1f]">
+                Ya no quedan suficientes piezas de algo en tu bolsa. Ajusta la cantidad o elimínalo para continuar.
+              </p>
+            ) : (
+              <Link href="/checkout" onClick={cerrarBolsa} className="etiqueta boton">
+                Finalizar compra
+              </Link>
+            )}
           </div>
         </>
       )}

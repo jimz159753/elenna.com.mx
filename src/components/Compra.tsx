@@ -4,10 +4,15 @@ import { useState } from "react";
 import { nombreCompleto, type Producto } from "@/lib/catalogo";
 import { agregar } from "@/lib/tienda";
 import { BotonFavorito } from "./BotonFavorito";
+import { FormularioAviso } from "./FormularioAviso";
+
+const POCAS = 5;
 
 export function Compra({ producto: p }: { producto: Producto }) {
   const [talla, setTalla] = useState<string | null>(null);
   const [falta, setFalta] = useState(false);
+
+  if (p.agotado) return <FormularioAviso key={p.slug} slug={p.slug} nombre={nombreCompleto(p)} />;
 
   return (
     <div>
@@ -40,14 +45,20 @@ export function Compra({ producto: p }: { producto: Producto }) {
           </p>
         </fieldset>
       )}
+      <p className="mb-3 text-olivo">
+        {p.existencias === null || p.existencias > POCAS
+          ? "Disponible"
+          : p.existencias === 1
+            ? "Queda 1 pieza"
+            : `Quedan ${p.existencias} piezas`}
+      </p>
       <div className="flex gap-2">
         <button
           type="button"
-          disabled={p.agotado}
-          onClick={() => (p.tallas && !talla ? setFalta(true) : agregar(p.slug, talla))}
+          onClick={() => (p.tallas && !talla ? setFalta(true) : agregar(p, talla))}
           className="etiqueta boton flex-1"
         >
-          {p.agotado ? "Agotado" : "Agregar a la bolsa"}
+          Agregar a la bolsa
         </button>
         <BotonFavorito
           slug={p.slug}

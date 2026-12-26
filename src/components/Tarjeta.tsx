@@ -48,7 +48,7 @@ export function Tarjeta({
               Elegir talla
             </Link>
           ) : (
-            <button type="button" onClick={() => agregar(p.slug, null)} className={claseRapida}>
+            <button type="button" onClick={() => agregar(p, null)} className={claseRapida}>
               Agregar a la bolsa
             </button>
           ))}
@@ -65,7 +65,7 @@ export function Tarjeta({
           </Link>
         </h3>
         <p className="opacity-70">{p.edicion}</p>
-        <p className="mt-1.5 font-semibold">{p.agotado ? "Agotado" : precio(p.precio)}</p>
+        <p className="mt-1.5 font-semibold">{p.agotado ? "Agotado, pide aviso" : precio(p.precio)}</p>
       </div>
     </article>
   );

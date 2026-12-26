@@ -64,6 +64,9 @@ export type Linea = { slug: string; talla: string | null; cantidad: number };
 export type LineaConProducto = Linea & { producto: Producto };
 export const MAX_POR_LINEA = 10;
 
+/** Piezas de un producto que ya están en la bolsa, sumando tallas. */
+const enBolsa = (ls: Linea[], slug: string) => ls.reduce((n, l) => (l.slug === slug ? n + l.cantidad : n), 0);
+
 const esLinea = (l: unknown): l is Linea => {
   if (typeof l !== "object" || l === null) return false;
   const { slug, talla, cantidad } = l as Record<string, unknown>;
@@ -89,9 +92,11 @@ export const abrirBolsa = () => bolsaAbierta.fijar(() => true);
 export const cerrarBolsa = () => bolsaAbierta.fijar(() => false);
 export const useBolsaAbierta = () => bolsaAbierta.useValor();
 
-export function agregar(slug: string, talla: string | null) {
+export function agregar({ slug, existencias }: Producto, talla: string | null) {
   bolsa.fijar((ls) =>
-    ls.some((l) => misma(l, slug, talla))
+    existencias !== null && enBolsa(ls, slug) >= existencias
+      ? ls
+      : ls.some((l) => misma(l, slug, talla))
       ? ls.map((l) => (misma(l, slug, talla) ? { ...l, cantidad: Math.min(l.cantidad + 1, MAX_POR_LINEA) } : l))
       : [...ls, { slug, talla, cantidad: 1 }],
   );
@@ -122,6 +127,8 @@ export function useBolsa() {
     return {
       lineas,
       piezas: lineas.reduce((n, l) => n + l.cantidad, 0),
+      /** Hay algo agotado o más piezas de las que quedan. */
+      faltan: lineas.some((l) => l.producto.existencias !== null && enBolsa(lineas, l.slug) > l.producto.existencias),
       subtotal: lineas.reduce((n, l) => n + l.cantidad * l.producto.precio, 0),
     };
   }, [catalogo, guardadas]);

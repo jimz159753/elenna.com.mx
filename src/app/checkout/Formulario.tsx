@@ -45,7 +45,7 @@ function Entrada({ c, error, valor }: { c: Campo; error?: string; valor?: string
 }
 
 export function Formulario({ cobroActivo }: { cobroActivo: boolean }) {
-  const { lineas, subtotal } = useBolsa();
+  const { lineas, subtotal, faltan } = useBolsa();
   const [estado, enviar, enviando] = useActionState(
     async (previo: EstadoPedido, form: FormData) => {
       const respuesta = await crearPedido(previo, form);
@@ -153,7 +153,7 @@ export function Formulario({ cobroActivo }: { cobroActivo: boolean }) {
           value={JSON.stringify(lineas.map(({ slug, talla, cantidad }) => ({ slug, talla, cantidad })))}
         />
         <input type="hidden" name="total" value={subtotal + envio} />
-        <button type="submit" disabled={enviando || estado.tipo === "pagar"} className="etiqueta boton w-full">
+        <button type="submit" disabled={faltan || enviando || estado.tipo === "pagar"} className="etiqueta boton w-full">
           {enviando || estado.tipo === "pagar"
             ? "Abriendo el pago"
             : cobroActivo
@@ -161,7 +161,9 @@ export function Formulario({ cobroActivo }: { cobroActivo: boolean }) {
               : "Hacer pedido de prueba"}
         </button>
         <p role="alert" className="pt-3 text-base text-[#9b2c1f]">
-          {estado.tipo === "error" && (estado.general ?? "Revisa los campos marcados.")}
+          {faltan
+            ? "Ya no quedan suficientes piezas de algo en tu bolsa. Ajusta la cantidad en la bolsa para continuar."
+            : estado.tipo === "error" && (estado.general ?? "Revisa los campos marcados.")}
         </p>
       </aside>
     </form>

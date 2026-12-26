@@ -1,0 +1,76 @@
+import "server-only";
+import { db } from "./db";
+
+const ZONA = "America/Mexico_City";
+
+/** Cada periodo termina hoy y agrupa la gráfica por día, semana o mes completos. */
+export const periodos = {
+  "7": { nombre: "7 días", unidad: "day", grupo: "día", anteriores: "6 days", paso: "1 day" },
+  "30": { nombre: "30 días", unidad: "day", grupo: "día", anteriores: "29 days", paso: "1 day" },
+  "90": { nombre: "13 semanas", unidad: "week", grupo: "semana", anteriores: "12 weeks", paso: "1 week" },
+  "365": { nombre: "12 meses", unidad: "month", grupo: "mes", anteriores: "11 months", paso: "1 month" },
+} as const;
+export type Periodo = keyof typeof periodos;
+
+export type VentaProducto = {
+  id: string; nombre: string; color: string | null; activo: boolean; existencias: number | null;
+  piezas: number; importe: number;
+};
+export type PedidoVendido = {
+  id: string; numero: string; estado: "pagado" | "reembolsado"; pagado: Date; cliente: string; total: number; prueba: boolean;
+  lineas: { nombre: string; color: string | null; talla: string | null; cantidad: number }[];
+};
+
+/** Ventas pagadas del periodo. Los importes son de productos, sin envío, en centavos. */
+export async function leerVentas(periodo: Periodo, conPruebas: boolean) {
+  const sql = db();
+  const { unidad, anteriores, paso } = periodos[periodo];
+  const primerDia = sql`(date_trunc(${unidad}, now() at time zone ${ZONA}) - ${anteriores}::interval)`;
+  // Mercado Pago pone el prefijo ORDTST a las órdenes hechas con credenciales de prueba.
+  const esPrueba = sql`coalesce(p.mp_order_id like 'ORDTST%', false)`;
+  const delPeriodo = sql`p.pagado >= ${primerDia} at time zone ${ZONA}`;
+  const contado = sql`p.estado = 'pagado' and ${delPeriodo} ${conPruebas ? sql`` : sql`and not ${esPrueba}`}`;
+
+  const [productos, serie, [totales], pedidos] = await Promise.all([
+    sql<VentaProducto[]>`
+      select pr.id, pr.nombre, pr.color, pr.activo, pr.existencias,
+             coalesce(v.piezas, 0)::int as piezas, coalesce(v.importe, 0)::float8 as importe
+      from productos pr
+      left join (select l.producto_id, sum(l.cantidad) as piezas, sum(l.cantidad * l.precio) as importe
+                 from pedidos p join pedido_lineas l on l.pedido_id = p.id
+                 where ${contado} group by l.producto_id) v on v.producto_id = pr.id
+      order by piezas desc, pr.orden, pr.id`,
+    sql<{ inicio: string; piezas: number; importe: number }[]>`
+      select to_char(g.inicio, 'YYYY-MM-DD') as inicio,
+             coalesce(v.piezas, 0)::int as piezas, coalesce(v.importe, 0)::float8 as importe
+      from generate_series(${primerDia}, now() at time zone ${ZONA}, ${paso}::interval) as g(inicio)
+      left join (select date_trunc(${unidad}, p.pagado at time zone ${ZONA}) as inicio,
+                        sum(l.cantidad) as piezas, sum(l.cantidad * l.precio) as importe
+                 from pedidos p join pedido_lineas l on l.pedido_id = p.id
+                 where ${contado} group by 1) v on v.inicio = g.inicio
+      order by g.inicio`,
+    sql<{ pedidos: number; pruebas: number }[]>`
+      select count(*) filter (where ${contado})::int as pedidos,
+             count(*) filter (where p.estado = 'pagado' and ${delPeriodo} and ${esPrueba})::int as pruebas
+      from pedidos p`,
+    sql<PedidoVendido[]>`
+      select p.id, p.numero, p.estado, p.pagado, concat_ws(' ', p.nombre, p.apellidos) as cliente, p.total, ${esPrueba} as prueba,
+             (select coalesce(json_agg(json_build_object('nombre', l.nombre, 'color', l.color, 'talla', l.talla,
+                                                         'cantidad', l.cantidad) order by l.id), '[]')
+              from pedido_lineas l where l.pedido_id = p.id) as lineas
+      from pedidos p
+      where p.estado in ('pagado', 'reembolsado') and ${delPeriodo} ${conPruebas ? sql`` : sql`and not ${esPrueba}`}
+      order by p.pagado desc limit 20`,
+  ]);
+
+  return {
+    productos,
+    serie,
+    pedidos,
+    totalPedidos: totales.pedidos,
+    pruebas: totales.pruebas,
+    // De la serie y no de los productos: incluye piezas de productos que ya no existen.
+    piezas: serie.reduce((n, s) => n + s.piezas, 0),
+    importe: serie.reduce((n, s) => n + s.importe, 0),
+  };
+}

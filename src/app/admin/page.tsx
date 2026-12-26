@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
 import { Suspense } from "react";
-import { esAdmin, hayPanel } from "@/lib/admin";
 import { textoAviso, type Aviso } from "@/lib/avisos";
 import { hayCorreo } from "@/lib/correo";
-import { db, hayBaseDeDatos } from "@/lib/db";
-import { marcarAvisado, salir } from "./acciones";
-import { EditorProducto, Entrada, type ProductoEditable } from "./Formularios";
+import { db } from "@/lib/db";
+import { accesoCerrado, Navegacion, Nota } from "./Acceso";
+import { marcarAvisado } from "./acciones";
+import { EditorProducto, type ProductoEditable } from "./Formularios";
 
 export const metadata: Metadata = { title: "Panel", robots: { index: false, follow: false } };
-
-const Nota = ({ children }: { children: React.ReactNode }) => <p className="max-w-2xl text-xl">{children}</p>;
 
 function Avisos({ avisos, producto: p }: { avisos: Aviso[]; producto: ProductoEditable }) {
   const disponible = p.activo && p.existencias !== 0;
@@ -50,16 +47,8 @@ function Avisos({ avisos, producto: p }: { avisos: Aviso[]; producto: ProductoEd
 }
 
 async function Contenido() {
-  await connection();
-  if (!hayPanel())
-    return (
-      <Nota>
-        El panel está cerrado. Para abrirlo, define la variable ADMIN_CLAVE en Railway con una clave de al menos 12
-        caracteres.
-      </Nota>
-    );
-  if (!hayBaseDeDatos()) return <Nota>El panel necesita una base de datos. Define DATABASE_URL.</Nota>;
-  if (!(await esAdmin())) return <Entrada />;
+  const cierre = await accesoCerrado();
+  if (cierre) return cierre;
 
   const [productos, avisos] = await Promise.all([
     db()<ProductoEditable[]>`
@@ -71,17 +60,13 @@ async function Contenido() {
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
+      <Navegacion actual="/admin" />
+      <div className="pb-6">
         <Nota>
           Lo que guardes aquí se ve en la tienda en menos de un minuto, sin recargar. Cada venta pagada descuenta la
           cantidad sola.
           {!hayCorreo() && " Los avisos por correo se mandan a mano hasta que conectes el envío automático."}
         </Nota>
-        <form action={salir}>
-          <button type="submit" className="etiqueta enlace py-3">
-            Cerrar sesión
-          </button>
-        </form>
       </div>
       <ul>
         {productos.map((p) => {

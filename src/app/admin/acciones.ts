@@ -111,14 +111,47 @@ export async function guardarProducto(_previo: Resultado, form: FormData): Promi
 
   refresh();
   if (!id) return { ok: true, mensaje: "Producto agregado." };
-  if (!volvio) return { ok: true, mensaje: "Guardado." };
+  return volvio ? avisarExistencia(productoId, "Guardado.") : { ok: true, mensaje: "Guardado." };
+}
+
+/** Manda los correos pendientes de un producto que ya tiene piezas y completa el mensaje de guardado. */
+async function avisarExistencia(productoId: string, mensaje: string): Promise<Resultado> {
   try {
     const n = await enviarCorreosPendientes(productoId);
-    return { ok: true, mensaje: n ? `Guardado. Correos de aviso enviados: ${n}.` : "Guardado." };
+    return { ok: true, mensaje: n ? `${mensaje} Correos de aviso enviados: ${n}.` : mensaje };
   } catch (e) {
     console.error("No se pudieron enviar los avisos", e);
-    return error("El producto se guardó, pero los correos de aviso no salieron. Siguen pendientes abajo.");
+    return error(`${mensaje} Los correos de aviso no salieron y siguen pendientes en Productos.`);
   }
+}
+
+/** Suma o resta piezas sobre la cantidad actual, para no borrar una venta que entre al mismo tiempo. */
+export async function ajustarExistencias(_previo: Resultado, form: FormData): Promise<Resultado> {
+  if (!(await esAdmin())) return error(SESION_VENCIDA);
+  const id = String(form.get("id") ?? "");
+  const modo = form.get("modo");
+  const n = aExistencias(String(form.get("piezas") ?? "").trim());
+  if (n === null || n === undefined || (modo !== "fijar" && n === 0)) return error("Escribe cuántas piezas.");
+
+  let p: { existencias: number; activo: boolean } | undefined;
+  try {
+    if (modo === "fijar") {
+      [p] = await db()<{ existencias: number; activo: boolean }[]>`
+        update productos set existencias = ${n} where id = ${id} and existencias is null returning existencias, activo`;
+    } else {
+      const cambio = modo === "restar" ? -n : n;
+      [p] = await db()<{ existencias: number; activo: boolean }[]>`
+        update productos set existencias = existencias + ${cambio}
+        where id = ${id} and existencias + ${cambio} between 0 and 999999 returning existencias, activo`;
+    }
+  } catch (e) {
+    console.error("No se pudo ajustar la cantidad", e);
+    return error("No se pudo guardar. Inténtalo de nuevo.");
+  }
+  refresh();
+  if (!p) return error(modo === "restar" ? "No hay tantas piezas disponibles." : "La cantidad cambió. Revísala e inténtalo de nuevo.");
+  const mensaje = `Guardado. ${p.existencias === 1 ? "Queda 1" : `Quedan ${p.existencias}`}.`;
+  return modo !== "restar" && p.activo && p.existencias > 0 ? avisarExistencia(id, mensaje) : { ok: true, mensaje };
 }
 
 export async function marcarAvisado(form: FormData) {

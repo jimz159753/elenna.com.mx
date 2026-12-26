@@ -46,6 +46,7 @@ salud (`/api/salud`). Hace falta un servicio PostgreSQL y la variable `DATABASE_
 | Avisos de piezas agotadas | Panel `/admin` (tabla `avisos_existencia`) |
 | Ticket de compra | `src/lib/ticket.ts` |
 | Ventas por producto y ajustes de piezas | Panel `/admin/ventas` (`src/lib/ventas.ts`) |
+| Estatus de los envíos | Panel `/admin/ventas` (`src/lib/entregas.ts`, columna `pedidos.entrega`) |
 | Pedidos | Tablas `pedidos` y `pedido_lineas` |
 | Cambios de estructura | Un archivo nuevo en `db/migraciones`; no edites los ya aplicados |
 | Categorías y colores | `src/lib/catalogo.ts` |

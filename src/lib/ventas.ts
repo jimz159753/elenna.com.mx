@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "./db";
+import type { Entrega } from "./entregas";
 
 const ZONA = "America/Mexico_City";
 
@@ -16,22 +17,19 @@ export type VentaProducto = {
   id: string; nombre: string; color: string | null; activo: boolean; existencias: number | null;
   piezas: number; importe: number;
 };
-export type PedidoVendido = {
-  id: string; numero: string; estado: "pagado" | "reembolsado"; pagado: Date; cliente: string; total: number; prueba: boolean;
-  lineas: { nombre: string; color: string | null; talla: string | null; cantidad: number }[];
-};
+// Mercado Pago pone el prefijo ORDTST a las órdenes hechas con credenciales de prueba.
+const marcaPrueba = () => db()`coalesce(p.mp_order_id like 'ORDTST%', false)`;
 
 /** Ventas pagadas del periodo. Los importes son de productos, sin envío, en centavos. */
 export async function leerVentas(periodo: Periodo, conPruebas: boolean) {
   const sql = db();
   const { unidad, anteriores, paso } = periodos[periodo];
   const primerDia = sql`(date_trunc(${unidad}, now() at time zone ${ZONA}) - ${anteriores}::interval)`;
-  // Mercado Pago pone el prefijo ORDTST a las órdenes hechas con credenciales de prueba.
-  const esPrueba = sql`coalesce(p.mp_order_id like 'ORDTST%', false)`;
+  const esPrueba = marcaPrueba();
   const delPeriodo = sql`p.pagado >= ${primerDia} at time zone ${ZONA}`;
   const contado = sql`p.estado = 'pagado' and ${delPeriodo} ${conPruebas ? sql`` : sql`and not ${esPrueba}`}`;
 
-  const [productos, serie, [totales], pedidos] = await Promise.all([
+  const [productos, serie, [totales]] = await Promise.all([
     sql<VentaProducto[]>`
       select pr.id, pr.nombre, pr.color, pr.activo, pr.existencias,
              coalesce(v.piezas, 0)::int as piezas, coalesce(v.importe, 0)::float8 as importe
@@ -53,24 +51,52 @@ export async function leerVentas(periodo: Periodo, conPruebas: boolean) {
       select count(*) filter (where ${contado})::int as pedidos,
              count(*) filter (where p.estado = 'pagado' and ${delPeriodo} and ${esPrueba})::int as pruebas
       from pedidos p`,
-    sql<PedidoVendido[]>`
-      select p.id, p.numero, p.estado, p.pagado, concat_ws(' ', p.nombre, p.apellidos) as cliente, p.total, ${esPrueba} as prueba,
-             (select coalesce(json_agg(json_build_object('nombre', l.nombre, 'color', l.color, 'talla', l.talla,
-                                                         'cantidad', l.cantidad) order by l.id), '[]')
-              from pedido_lineas l where l.pedido_id = p.id) as lineas
-      from pedidos p
-      where p.estado in ('pagado', 'reembolsado') and ${delPeriodo} ${conPruebas ? sql`` : sql`and not ${esPrueba}`}
-      order by p.pagado desc limit 20`,
   ]);
 
   return {
     productos,
     serie,
-    pedidos,
     totalPedidos: totales.pedidos,
     pruebas: totales.pruebas,
     // De la serie y no de los productos: incluye piezas de productos que ya no existen.
     piezas: serie.reduce((n, s) => n + s.piezas, 0),
     importe: serie.reduce((n, s) => n + s.importe, 0),
   };
+}
+
+export type PedidoVendido = {
+  id: string; numero: string; estado: "pagado" | "reembolsado"; entrega: Entrega; pagado: Date; prueba: boolean;
+  nombre: string; apellidos: string; correo: string; telefono: string;
+  calle: string; interior: string; colonia: string; cp: string; ciudad: string; estado_mx: string;
+  subtotal: number; envio: number; total: number;
+  lineas: { nombre: string; color: string | null; talla: string | null; precio: number; cantidad: number }[];
+};
+
+export const MAX_PEDIDOS = 50;
+
+/**
+ * Pedidos de cualquier fecha, para que ninguno quede sin enviar por ser anterior al periodo elegido.
+ * Los que faltan por enviar salen del más antiguo al más reciente; los demás, al revés.
+ */
+export async function leerPedidos(entrega: Entrega | null, conPruebas: boolean) {
+  const sql = db();
+  const visibles = conPruebas ? sql`` : sql`and not ${marcaPrueba()}`;
+  const antiguosPrimero = entrega === "pendiente" || entrega === "preparado";
+  const [cuentas, pedidos] = await Promise.all([
+    sql<{ entrega: Entrega; n: number }[]>`
+      select p.entrega, count(*)::int as n from pedidos p where p.estado = 'pagado' ${visibles} group by p.entrega`,
+    sql<PedidoVendido[]>`
+      select p.id, p.numero, p.estado, p.entrega, p.pagado, ${marcaPrueba()} as prueba,
+             p.nombre, p.apellidos, p.correo, p.telefono, p.calle, p.interior, p.colonia, p.cp, p.ciudad, p.estado_mx,
+             p.subtotal, p.envio, p.total,
+             (select coalesce(json_agg(json_build_object('nombre', l.nombre, 'color', l.color, 'talla', l.talla,
+                                                         'precio', l.precio, 'cantidad', l.cantidad) order by l.id), '[]')
+              from pedido_lineas l where l.pedido_id = p.id) as lineas
+      from pedidos p
+      where p.pagado is not null
+        and ${entrega ? sql`p.estado = 'pagado' and p.entrega = ${entrega}` : sql`p.estado in ('pagado', 'reembolsado')`}
+        ${visibles}
+      order by p.pagado ${antiguosPrimero ? sql`asc` : sql`desc`} limit ${MAX_PEDIDOS}`,
+  ]);
+  return { pedidos, cuentas: Object.fromEntries(cuentas.map((c) => [c.entrega, c.n])) as Partial<Record<Entrega, number>> };
 }

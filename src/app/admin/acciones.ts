@@ -5,6 +5,7 @@ import { abrirSesion, cerrarSesion, claveCorrecta, esAdmin } from "@/lib/admin";
 import { enviarCorreosPendientes } from "@/lib/avisos";
 import { colores, tipos, type Coleccion } from "@/lib/catalogo";
 import { db } from "@/lib/db";
+import { esEntrega } from "@/lib/entregas";
 import { dentroDelLimite } from "@/lib/limite";
 
 export type Resultado = { ok: boolean; mensaje: string } | null;
@@ -152,6 +153,21 @@ export async function ajustarExistencias(_previo: Resultado, form: FormData): Pr
   if (!p) return error(modo === "restar" ? "No hay tantas piezas disponibles." : "La cantidad cambió. Revísala e inténtalo de nuevo.");
   const mensaje = `Guardado. ${p.existencias === 1 ? "Queda 1" : `Quedan ${p.existencias}`}.`;
   return modo !== "restar" && p.activo && p.existencias > 0 ? avisarExistencia(id, mensaje) : { ok: true, mensaje };
+}
+
+/** Cambia el paso del envío de un pedido pagado. No le avisa al cliente. */
+export async function cambiarEntrega(id: string, entrega: string): Promise<Resultado> {
+  if (!(await esAdmin())) return error(SESION_VENCIDA);
+  if (!esEntrega(entrega)) return error("Elige un estatus de la lista.");
+  try {
+    const [p] = await db()<{ id: string }[]>`
+      update pedidos set entrega = ${entrega} where id = ${String(id)} and estado = 'pagado' returning id`;
+    refresh();
+    return p ? { ok: true, mensaje: "Guardado." } : error("Este pedido ya no está pagado. Revísalo antes de enviarlo.");
+  } catch (e) {
+    console.error("No se pudo cambiar el estatus del envío", e);
+    return error("No se pudo guardar. Inténtalo de nuevo.");
+  }
 }
 
 export async function marcarAvisado(form: FormData) {

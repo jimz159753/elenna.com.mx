@@ -178,12 +178,12 @@ export default function Inicio() {
 
       <div className="grid sm:grid-cols-2">
         {[
-          ["/img/editorial/duo-1.webp", "Bolsa Brisa arena sobre un pedestal verde olivo", "/coleccion/bolsas"],
-          ["/img/editorial/duo-2.webp", "Vestido Marea terracota y kimono Médano crudo", "/coleccion/ropa"],
-        ].map(([src, alt, href]) => (
-          <Link key={src} href={href} className="relative block aspect-[4/5]">
+          ["/img/editorial/lino-pantalon.webp", "Conjunto de lino beige con pantalón amplio de holanes, en el bosque"],
+          ["/img/editorial/cinturones-piel.webp", "Detalle de dos conjuntos, negro y crudo, con cinturones de piel"],
+        ].map(([src, alt]) => (
+          <div key={src} className="relative aspect-[4/5]">
             <Image src={src} alt={alt} fill sizes="(min-width: 40rem) 50vw, 100vw" className="object-cover" />
-          </Link>
+          </div>
         ))}
       </div>
 

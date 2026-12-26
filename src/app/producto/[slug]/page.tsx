@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { Compra } from "@/components/Compra";
 import { Foto } from "@/components/Foto";
 import { Tarjeta } from "@/components/Tarjeta";
-import { colores, nombreCompleto, principales, type Producto } from "@/lib/catalogo";
+import { nombreCompleto, principales, type Producto } from "@/lib/catalogo";
 import { obtenerProductos } from "@/lib/productos";
 import { precio, sitio } from "@/lib/sitio";
 
@@ -154,13 +154,13 @@ async function Ficha({ params }: Props) {
 
             <div className="my-5 lg:mb-4 lg:mt-0">
               {variantes.length > 1 && (
-                <ul aria-label="Colores" className="flex flex-wrap justify-center">
+                <ul aria-label="Variantes" className="flex flex-wrap justify-center">
                   {variantes.map((v) => (
                     <li key={v.slug}>
                       <Link
                         href={`/producto/${v.slug}`}
                         scroll={false}
-                        aria-label={(v.color && colores[v.color]?.nombre) || v.nombre}
+                        aria-label={nombreCompleto(v)}
                         aria-current={v.slug === p.slug ? "page" : undefined}
                         className="relative block h-20 w-18 border border-transparent hover:border-linea aria-[current=page]:border-tinta"
                       >

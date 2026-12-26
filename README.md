@@ -29,7 +29,7 @@ node --env-file=.env.local db/migrar.mjs
 | `MERCADOPAGO_WEBHOOK_SECRET` | Firma secreta de los Webhooks. Sin ella se rechazan los avisos de pago. |
 | `SITIO_URL` | Dirección pública con dominio propio. En Railway se detecta sola si no se define. |
 | `ADMIN_CLAVE` | Clave de 12 caracteres o más para entrar a `/admin`. Sin ella el panel queda cerrado. |
-| `RESEND_API_KEY` y `CORREO_REMITENTE` | Opcionales. Envían solos los avisos por correo; sin ellas se mandan desde el panel. |
+| `RESEND_API_KEY` y `CORREO_REMITENTE` | Correos con Resend: ticket de compra y avisos de piezas agotadas. Sin ellas no se manda ninguno. |
 
 En Mercado Pago, configura el Webhook con el evento "Order" y la dirección `https://TU-DOMINIO/api/mercadopago`.
 
@@ -44,6 +44,7 @@ salud (`/api/salud`). Hace falta un servicio PostgreSQL y la variable `DATABASE_
 | --- | --- |
 | Productos, precios y existencias | Panel `/admin` (tabla `productos`, importes en centavos) |
 | Avisos de piezas agotadas | Panel `/admin` (tabla `avisos_existencia`) |
+| Ticket de compra | `src/lib/ticket.ts` |
 | Pedidos | Tablas `pedidos` y `pedido_lineas` |
 | Cambios de estructura | Un archivo nuevo en `db/migraciones`; no edites los ya aplicados |
 | Categorías y colores | `src/lib/catalogo.ts` |

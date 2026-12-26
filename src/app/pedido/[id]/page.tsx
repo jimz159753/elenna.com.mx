@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
+import { after, connection } from "next/server";
 import { Suspense } from "react";
 import { colores } from "@/lib/catalogo";
+import { hayCorreo } from "@/lib/correo";
 import { db } from "@/lib/db";
 import { sincronizarPedido, type EstadoPago } from "@/lib/pedidos";
 import { precio, sitio } from "@/lib/sitio";
+import { enviarTicket } from "@/lib/ticket";
 import { VaciarBolsa } from "./VaciarBolsa";
 
 type Props = { params: Promise<{ id: string }> };
@@ -24,11 +26,11 @@ const mensajes: Record<EstadoPago, { titulo: string; texto: string }> = {
   reembolsado: { titulo: "Tu pago fue reembolsado", texto: "Mercado Pago devolvió el importe de este pedido." },
 };
 
-type Pedido = { numero: string; estado: EstadoPago; envio: number; total: number; mp_order_id: string | null };
+type Pedido = { numero: string; estado: EstadoPago; envio: number; total: number; mp_order_id: string | null; ticket_enviado: Date | null };
 type Linea = { id: string; nombre: string; color: string | null; talla: string | null; precio: number; cantidad: number };
 
 const leer = async (id: string) =>
-  (await db()<Pedido[]>`select numero, estado, envio, total, mp_order_id from pedidos where id = ${id}`)[0];
+  (await db()<Pedido[]>`select numero, estado, envio, total, mp_order_id, ticket_enviado from pedidos where id = ${id}`)[0];
 
 async function Contenido({ params }: Props) {
   await connection();
@@ -46,6 +48,8 @@ async function Contenido({ params }: Props) {
       console.error("No se pudo consultar el pago", e);
     }
   }
+  if (pedido.estado === "pagado" && !pedido.ticket_enviado && hayCorreo())
+    after(() => enviarTicket(id).catch((e) => console.error("No se pudo enviar el ticket", e)));
   const lineas = await db()<Linea[]>`
     select id, nombre, color, talla, precio, cantidad from pedido_lineas where pedido_id = ${id} order by id`;
   const { titulo, texto } = mensajes[pedido.estado];
@@ -56,6 +60,9 @@ async function Contenido({ params }: Props) {
       {pedido.estado === "pagado" && <VaciarBolsa />}
       <h1 className="titular text-5xl text-olivo">{titulo}</h1>
       <p className="mt-5 text-xl">{texto}</p>
+      {pedido.estado === "pagado" && hayCorreo() && (
+        <p className="mt-2 text-xl">Te mandamos el ticket de compra por correo. Si no lo ves, revisa el correo no deseado.</p>
+      )}
       <div className="etiqueta mt-10 border-t border-linea">
         <p className="py-4 text-gris">Pedido {pedido.numero}</p>
         <ul>

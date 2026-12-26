@@ -25,24 +25,25 @@ function traducir(estado: string | undefined): EstadoPago {
 /**
  * Consulta la orden en Mercado Pago y actualiza el pedido. Se puede llamar varias veces:
  * las existencias solo se descuentan la primera vez que el pedido pasa a pagado.
+ * Devuelve el id del pedido, o null si la orden no es de la tienda.
  */
 export async function sincronizarPedido(ordenId: string) {
   const orden = await ordenes().get({ id: ordenId });
   const estado = traducir(orden.status);
   const detalle = [orden.status, orden.status_detail].filter(Boolean).join(":");
 
-  await db().begin(async (tx) => {
+  return db().begin(async (tx) => {
     const [pedido] = await tx<{ id: string; estado: EstadoPago; total: number }[]>`
       select id, estado, total from pedidos where mp_order_id = ${ordenId} for update`;
     // Órdenes de otros canales de la misma cuenta (terminal, links de pago): no son de la tienda.
-    if (!pedido) return;
+    if (!pedido) return null;
     if (orden.external_reference !== pedido.id || Number(orden.total_amount).toFixed(2) !== importe(pedido.total))
       throw new Error(`La orden ${ordenId} no coincide con el pedido ${pedido.id}`);
 
     // Un aviso atrasado no puede deshacer un pago ni un reembolso.
     const retrocede =
       pedido.estado === "reembolsado" || (pedido.estado === "pagado" && estado !== "pagado" && estado !== "reembolsado");
-    if (retrocede) return;
+    if (retrocede) return pedido.id;
 
     await tx`
       update pedidos set estado = ${estado}, mp_estado = ${detalle},
@@ -53,5 +54,6 @@ export async function sincronizarPedido(ordenId: string) {
         update productos p set existencias = greatest(p.existencias - l.cantidad, 0)
         from (select producto_id, sum(cantidad)::int as cantidad from pedido_lineas where pedido_id = ${pedido.id} group by producto_id) l
         where p.id = l.producto_id and p.existencias is not null`;
+    return pedido.id;
   });
 }

@@ -1,13 +1,11 @@
 import "server-only";
+import { enviarCorreos, hayCorreo } from "./correo";
 import { db } from "./db";
 import { urlTienda } from "./mercadopago";
 import { sitio } from "./sitio";
 
 export type Medio = "correo" | "whatsapp";
 export type Aviso = { id: string; producto_id: string; medio: Medio; contacto: string; creado: Date };
-
-/** Resend envía los correos; sin sus dos variables, los avisos se mandan a mano desde el panel. */
-export const hayCorreo = () => Boolean(process.env.RESEND_API_KEY && process.env.CORREO_REMITENTE);
 
 export const textoAviso = (p: { nombre: string; slug: string }) =>
   `¡Hola! ${p.nombre}, de ${sitio.nombre}, ya está disponible otra vez: ${urlTienda()}/producto/${p.slug}`;
@@ -41,20 +39,13 @@ export async function enviarCorreosPendientes(productoId: string) {
       returning a.id, a.contacto, p.nombre, p.slug`;
     if (!lote.length) return enviados;
     try {
-      const respuesta = await fetch("https://api.resend.com/emails/batch", {
-        method: "POST",
-        headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" },
-        body: JSON.stringify(
-          lote.map((a) => ({
-            from: process.env.CORREO_REMITENTE,
-            to: [a.contacto],
-            subject: `${a.nombre} ya está disponible`,
-            text: `${textoAviso(a)}\n\nRecibes este correo porque pediste que te avisáramos. No te enviaremos más mensajes por esta solicitud.`,
-          })),
-        ),
-        signal: AbortSignal.timeout(15_000),
-      });
-      if (!respuesta.ok) throw new Error(`Resend respondió ${respuesta.status}: ${await respuesta.text()}`);
+      await enviarCorreos(
+        lote.map((a) => ({
+          to: a.contacto,
+          subject: `${a.nombre} ya está disponible`,
+          text: `${textoAviso(a)}\n\nRecibes este correo porque pediste que te avisáramos. No te enviaremos más mensajes por esta solicitud.`,
+        })),
+      );
     } catch (e) {
       // Si entre tanto la persona volvió a pedir el aviso, ya hay uno pendiente y este no hace falta.
       await db()`

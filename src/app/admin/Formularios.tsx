@@ -93,7 +93,7 @@ export function EditorProducto({ producto: p }: { producto?: ProductoEditable })
         />
       </Campo>
       <details className="col-span-full">
-        <summary className="etiqueta enlace py-2">Descripción, color, tallas y categoría</summary>
+        <summary className="etiqueta enlace py-3.5">Descripción, color, tallas y categoría</summary>
         <div className="grid grid-cols-2 gap-x-6 gap-y-5 pt-4 lg:grid-cols-4">
           <Campo nombre="Colección">
             <select

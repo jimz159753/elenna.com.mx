@@ -24,26 +24,26 @@ export async function accesoCerrado() {
 
 const secciones = [
   { ruta: "/admin", nombre: "Productos" },
-  { ruta: "/admin/ventas", nombre: "Ventas e inventario" },
+  { ruta: "/admin/ventas", nombre: "Ventas" },
 ];
 
 export function Navegacion({ actual }: { actual: string }) {
   return (
-    <div className="mb-8 flex flex-wrap items-center justify-between gap-x-8 border-b border-linea">
+    <div className="mb-8 flex flex-wrap items-center justify-between gap-x-6 border-b border-linea">
       <nav aria-label="Panel" className="flex flex-wrap gap-x-6">
         {secciones.map((s) => (
           <Link
             key={s.ruta}
             href={s.ruta}
             aria-current={s.ruta === actual ? "page" : undefined}
-            className="etiqueta -mb-px border-b border-transparent py-3 text-gris aria-[current]:border-tinta aria-[current]:text-tinta"
+            className="etiqueta -mb-px flex min-h-11 items-center border-b border-transparent text-gris aria-[current]:border-tinta aria-[current]:text-tinta"
           >
             {s.nombre}
           </Link>
         ))}
       </nav>
       <form action={salir}>
-        <button type="submit" className="etiqueta enlace py-3">
+        <button type="submit" className="etiqueta enlace min-h-11">
           Cerrar sesión
         </button>
       </form>

@@ -16,6 +16,8 @@ const POCAS = 3;
 
 const conColor = (p: { nombre: string; color: string | null }) =>
   [p.nombre, p.color && (colores[p.color]?.nombre ?? p.color)].filter(Boolean).join(", ");
+/** Sin "MXN", para que los importes quepan en una línea en el celular. */
+const pesos = (centavos: number) => precio(centavos).replace(" MXN", "");
 const piezas = (n: number) => (n === 1 ? "1 pieza" : `${n} piezas`);
 const fechaHora = new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Mexico_City" });
 // Las fechas de la serie ya vienen en hora de México y sin hora: se leen y escriben en UTC.
@@ -52,8 +54,8 @@ function Grafica({ serie, periodo }: { serie: { inicio: string; piezas: number; 
               <li
                 key={s.inicio}
                 tabIndex={0}
-                aria-label={`${nombrar(s.inicio)}: ${piezas(s.piezas)}, ${precio(s.importe)}`}
-                className="group relative flex min-w-0 flex-1 items-end justify-center px-px hover:bg-lienzo focus-visible:bg-lienzo"
+                aria-label={`${nombrar(s.inicio)}: ${piezas(s.piezas)}, ${pesos(s.importe)}`}
+                className="group relative flex min-w-0 flex-1 items-end justify-center px-px hover:bg-lienzo focus:bg-lienzo"
               >
                 {s.piezas > 0 && (
                   <span
@@ -63,9 +65,9 @@ function Grafica({ serie, periodo }: { serie: { inicio: string; piezas: number; 
                 )}
                 <span
                   aria-hidden
-                  className={`pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap border border-linea bg-white px-3 py-2 text-base group-hover:block group-focus-visible:block ${i < serie.length / 2 ? "left-0" : "right-0"}`}
+                  className={`pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap border border-linea bg-white px-3 py-2 text-base group-hover:block group-focus:block ${i < serie.length / 2 ? "left-0" : "right-0"}`}
                 >
-                  <strong className="font-medium">{piezas(s.piezas)}</strong>, {precio(s.importe)}
+                  <strong className="font-medium">{piezas(s.piezas)}</strong>, {pesos(s.importe)}
                   <span className="block text-gris">{nombrar(s.inicio)}</span>
                 </span>
               </li>
@@ -108,13 +110,13 @@ async function Contenido({ searchParams }: Props) {
   return (
     <>
       <Navegacion actual="/admin/ventas" />
-      <nav aria-label="Periodo" className="flex flex-wrap gap-x-6">
+      <nav aria-label="Periodo" className="flex flex-wrap gap-x-5 sm:gap-x-6">
         {(Object.keys(periodos) as Periodo[]).map((p) => (
           <Link
             key={p}
             href={enlace(p, conPruebas)}
             aria-current={p === periodo ? "true" : undefined}
-            className="etiqueta py-3 text-gris underline-offset-4 aria-[current]:text-tinta aria-[current]:underline"
+            className="etiqueta flex min-h-11 items-center text-gris underline-offset-4 aria-[current]:text-tinta aria-[current]:underline"
           >
             {periodos[p].nombre}
           </Link>
@@ -125,14 +127,14 @@ async function Contenido({ searchParams }: Props) {
           {conPruebas
             ? `Las cifras incluyen pedidos de prueba: ${v.pruebas}. `
             : `Pedidos de prueba que no se cuentan: ${v.pruebas}. `}
-          <Link href={enlace(periodo, !conPruebas)} className="enlace text-tinta">
+          <Link href={enlace(periodo, !conPruebas)} className="enlace inline-block py-2.5 text-tinta">
             {conPruebas ? "Quitarlos" : "Incluirlos"}
           </Link>
         </p>
       )}
 
       <dl className="grid grid-cols-2 gap-x-6 gap-y-8 pt-6 lg:grid-cols-4">
-        <Cifra nombre="Vendido" valor={precio(v.importe)} nota="Sin contar envíos" />
+        <Cifra nombre="Vendido" valor={pesos(v.importe)} nota="Sin contar envíos" />
         <Cifra nombre="Piezas vendidas" valor={String(v.piezas)} />
         <Cifra nombre="Pedidos pagados" valor={String(v.totalPedidos)} />
         <Cifra nombre="Por reponer" valor={String(porReponer)} nota={`Productos con ${POCAS} piezas o menos`} />
@@ -159,7 +161,7 @@ async function Contenido({ searchParams }: Props) {
             {v.productos.map((p) => (
               <tr
                 key={p.id}
-                className="border-b border-linea align-top max-md:grid max-md:grid-cols-3 max-md:gap-x-4 max-md:gap-y-3 max-md:py-5"
+                className="border-b border-linea align-top max-md:grid max-md:grid-cols-[auto_1fr_auto] max-md:gap-x-3 xs:max-md:gap-x-8 max-md:gap-y-3 max-md:py-5"
               >
                 <th scope="row" className="py-4 pr-4 text-xl font-normal max-md:col-span-full max-md:p-0">
                   {conColor(p)}
@@ -171,7 +173,7 @@ async function Contenido({ searchParams }: Props) {
                 </td>
                 <td className="py-4 pr-4 text-right lining-nums tabular-nums max-md:p-0 max-md:text-left">
                   <span aria-hidden className="etiqueta block text-gris md:hidden">Importe</span>
-                  {precio(p.importe)}
+                  {pesos(p.importe)}
                 </td>
                 <td className="py-4 pr-8 text-right lining-nums tabular-nums max-md:p-0 max-md:text-left">
                   <span aria-hidden className="etiqueta block text-gris md:hidden">Disponibles</span>
@@ -195,7 +197,7 @@ async function Contenido({ searchParams }: Props) {
             {v.pedidos.map((p) => (
               <li key={p.id} className="grid gap-x-6 gap-y-1 border-b border-linea py-4 md:grid-cols-[1fr_1.4fr_10rem]">
                 <div>
-                  <Link href={`/pedido/${p.id}`} prefetch={false} className="enlace text-xl">
+                  <Link href={`/pedido/${p.id}`} prefetch={false} className="enlace inline-block py-2 text-xl">
                     Pedido {p.numero}
                   </Link>
                   {p.prueba && <span className="etiqueta ml-3 text-gris">Prueba</span>}
@@ -212,7 +214,7 @@ async function Contenido({ searchParams }: Props) {
                   <p className="text-base text-gris">{p.cliente}</p>
                 </div>
                 <p className="lining-nums tabular-nums md:text-right">
-                  {precio(p.total)}
+                  {pesos(p.total)}
                   <span className="block text-base text-gris">Con envío</span>
                 </p>
               </li>

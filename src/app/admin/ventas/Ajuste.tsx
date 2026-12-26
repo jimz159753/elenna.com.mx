@@ -6,7 +6,7 @@ import { ajustarExistencias } from "../acciones";
 /** Suma piezas que llegaron o resta las vendidas fuera de la tienda. */
 export function Ajuste({ id, nombre, sinLimite }: { id: string; nombre: string; sinLimite: boolean }) {
   const [resultado, ajustar, ajustando] = useActionState(ajustarExistencias, null);
-  const boton = "etiqueta min-h-11 border border-tinta px-3 transition-colors hover:bg-tinta hover:text-white disabled:opacity-50";
+  const boton = "etiqueta min-h-11 flex-1 border md:flex-none border-tinta px-3 transition-colors hover:bg-tinta hover:text-white disabled:opacity-50";
   return (
     <form
       onSubmit={(e) => {
@@ -27,7 +27,7 @@ export function Ajuste({ id, nombre, sinLimite }: { id: string; nombre: string; 
           step={1}
           defaultValue={sinLimite ? "" : 1}
           aria-label={`Piezas de ${nombre}`}
-          className="campo w-16"
+          className="campo w-16 shrink-0"
         />
         {(sinLimite ? [["fijar", "Fijar cantidad"]] : [["sumar", "Sumar"], ["restar", "Restar"]]).map(([modo, texto]) => (
           <button key={modo} type="submit" name="modo" value={modo} disabled={ajustando} className={boton}>

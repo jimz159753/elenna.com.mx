@@ -80,7 +80,7 @@ async function Contenido() {
         })}
       </ul>
       <details className="border-y border-linea py-6">
-        <summary className="text-2xl">Agregar un producto</summary>
+        <summary className="py-2 text-2xl">Agregar un producto</summary>
         <div className="pt-6">
           <EditorProducto />
         </div>

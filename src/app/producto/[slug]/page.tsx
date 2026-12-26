@@ -75,7 +75,7 @@ function Galeria({ p }: { p: Producto }) {
         </div>
       )}
       {p.fotos.length > 0 && (
-        <div className="contents lg:grid lg:grid-cols-2">
+        <div className="contents bg-lienzo lg:grid lg:grid-cols-2">
           {p.fotos.map((foto, i) => (
             <div key={foto} className={`${marco} bg-lienzo`}>
               <Image

@@ -25,5 +25,8 @@ export const versionCatalogo = (productos: Producto[]) =>
 
 function edicion(coleccion: Coleccion, color: string | null) {
   const material = coleccion === "bolsas" ? "Piel" : "Lino";
-  return color && colores[color] ? `Edición ${material.toLowerCase()} ${colores[color].nombre.toLowerCase()}` : material;
+  if (!color || !colores[color]) return material;
+  const nombre = colores[color].nombre;
+  // Una bolsa color piel no debe decir "Edición piel piel".
+  return `Edición ${(nombre === material ? "color" : material).toLowerCase()} ${nombre.toLowerCase()}`;
 }

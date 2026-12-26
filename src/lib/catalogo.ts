@@ -42,6 +42,8 @@ export const colores: Record<string, { nombre: string; hex: string }> = {
   "cafe-gamuza": { nombre: "Café gamuza", hex: "#8a5a2e" },
   "negro-gamuza": { nombre: "Negro gamuza", hex: "#232126" },
   verde: { nombre: "Verde", hex: "#4b4a35" },
+  "verde-gamuza": { nombre: "Verde gamuza", hex: "#456a64" },
+  piel: { nombre: "Piel", hex: "#a67c5f" },
 };
 
 export const tipos: Record<Coleccion, { id: string; nombre: string }[]> = {

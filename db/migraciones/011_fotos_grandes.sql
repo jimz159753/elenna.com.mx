@@ -21,12 +21,16 @@ where p.modelo = f.modelo and p.color = f.color;
 update productos set nombre = 'Paris grande', color = 'negro' where slug = 'paris' and color is null;
 
 insert into productos (slug, modelo, nombre, coleccion, tipo, color, precio, descripcion, detalles, tallas, activo, orden)
-select 'paris-chica-cafe', modelo, 'Paris chica', coleccion, tipo, 'cafe', precio, descripcion, detalles, tallas, activo, orden
-from productos where slug = 'paris'
+select v.slug, modelo, v.nombre, coleccion, tipo, v.color, precio, descripcion, detalles, tallas, activo, orden
+from productos, (values ('paris-grande-piel', 'Paris grande', 'piel'), ('paris-grande-cafe', 'Paris grande', 'cafe'),
+                        ('paris-grande-verde-gamuza', 'Paris grande', 'verde-gamuza'),
+                        ('paris-chica-cafe', 'Paris chica', 'cafe')) as v (slug, nombre, color)
+where productos.slug = 'paris'
 on conflict (slug) do nothing;
 
 update productos p
 set imagen = format('/img/productos/%s-g1.webp', f.foto),
     fotos = array(select format('/img/productos/%s-g%s.webp', f.foto, n) from generate_series(2, f.total) n order by n)
-from (values ('paris', 'paris-grande-negro', 4), ('paris-chica-cafe', 'paris-chica-cafe', 4)) as f (slug, foto, total)
+from (values ('paris', 'paris-grande-negro', 4), ('paris-grande-piel', 'paris-grande-piel', 4), ('paris-grande-cafe', 'paris-grande-cafe', 4),
+             ('paris-grande-verde-gamuza', 'paris-grande-verde-gamuza', 4), ('paris-chica-cafe', 'paris-chica-cafe', 4)) as f (slug, foto, total)
 where p.slug = f.slug;

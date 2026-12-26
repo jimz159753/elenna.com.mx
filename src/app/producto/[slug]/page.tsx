@@ -45,7 +45,11 @@ function Galeria({ p }: { p: Producto }) {
           className="object-contain p-6"
         />
       </div>
-      {!p.escena && <div className="hidden aspect-[4/5] bg-lienzo lg:block" />}
+      {!p.escena && (
+        <div className="relative hidden aspect-[4/5] bg-lienzo lg:block">
+          {p.imagen && <Image src={p.imagen} alt={nombre} fill sizes="50vw" className="object-contain p-[8%]" />}
+        </div>
+      )}
       {p.escena && (
         <div className={marco}>
           <Image
@@ -58,7 +62,8 @@ function Galeria({ p }: { p: Producto }) {
           />
         </div>
       )}
-      {p.imagen && (
+      {/* El acercamiento acompaña a la foto de ambiente; sin ella, la pieza ya se ve completa arriba. */}
+      {p.escena && p.imagen && (
         <div className={`${marco} bg-lienzo`}>
           <Image
             src={p.imagen}

@@ -33,6 +33,7 @@ export const colores: Record<string, { nombre: string; hex: string }> = {
   crudo: { nombre: "Crudo", hex: "#e6dcc8" },
   terracota: { nombre: "Terracota", hex: "#b0694a" },
   blanco: { nombre: "Blanco", hex: "#f0ece2" },
+  hueso: { nombre: "Hueso", hex: "#d3c8b5" },
 };
 
 export const tipos: Record<Coleccion, { id: string; nombre: string }[]> = {

@@ -69,10 +69,10 @@ function Editorial({
 }
 
 const mosaico = [
-  { src: "/img/editorial/mosaico-1.webp", alt: "Bolsa Luna camel", href: "/coleccion/bolsas" },
-  { src: "/img/editorial/mosaico-2.webp", alt: "Blusa Salvia olivo", href: "/coleccion/ropa" },
-  { src: "/img/editorial/mosaico-3.webp", alt: "Jarrón de barro con espigas secas", href: "/nuestra-historia" },
-  { src: "/img/editorial/mosaico-4.webp", alt: "Bolsa Sauce chocolate con flecos", href: "/coleccion/bolsas" },
+  { src: "/img/editorial/corona-flores.webp", alt: "Blusón de lino beige con cinturón de piel y falda blanca, con corona de flores", posicion: "" },
+  { src: "/img/editorial/bolsa-chocolate.webp", alt: "Bolsa de piel color chocolate junto a una planta", posicion: "object-[50%_74%]" },
+  { src: "/img/editorial/sombrero-negro.webp", alt: "Conjunto de lino negro con sombrero y bolsa de flecos, en el bosque", posicion: "" },
+  { src: "/img/editorial/lino-dos.webp", alt: "Dos conjuntos de lino, beige y olivo, entre los árboles", posicion: "" },
 ];
 
 const collage = [
@@ -155,16 +155,8 @@ export default function Inicio() {
 
       <ul className="grid grid-cols-2 gap-2.5 px-3 py-12 lg:grid-cols-4 lg:py-16">
         {mosaico.map((m) => (
-          <li key={m.src}>
-            <Link href={m.href} className="group relative block aspect-[3/4] overflow-hidden">
-              <Image
-                src={m.src}
-                alt={m.alt}
-                fill
-                sizes="(min-width: 64rem) 25vw, 50vw"
-                className="object-cover transition-transform duration-1000 group-hover:scale-[1.03]"
-              />
-            </Link>
+          <li key={m.src} className="relative aspect-[3/4]">
+            <Image src={m.src} alt={m.alt} fill sizes="(min-width: 64rem) 25vw, 50vw" className={`object-cover ${m.posicion}`} />
           </li>
         ))}
       </ul>

@@ -39,6 +39,7 @@ export const colores: Record<string, { nombre: string; hex: string }> = {
   rojo: { nombre: "Rojo", hex: "#a3211f" },
   morado: { nombre: "Morado", hex: "#432a4d" },
   cafe: { nombre: "Café", hex: "#7a5634" },
+  "cafe-gamuza": { nombre: "Café gamuza", hex: "#8a5a2e" },
   verde: { nombre: "Verde", hex: "#4b4a35" },
 };
 

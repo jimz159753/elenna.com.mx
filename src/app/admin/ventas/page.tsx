@@ -165,15 +165,15 @@ async function Contenido({ searchParams }: Props) {
                   {conColor(p)}
                   {!p.activo && <span className="etiqueta ml-3 text-gris">Oculto</span>}
                 </th>
-                <td className="py-4 pr-4 text-right tabular-nums max-md:p-0 max-md:text-left">
+                <td className="py-4 pr-4 text-right lining-nums tabular-nums max-md:p-0 max-md:text-left">
                   <span aria-hidden className="etiqueta block text-gris md:hidden">Vendidas</span>
                   {p.piezas}
                 </td>
-                <td className="py-4 pr-4 text-right tabular-nums max-md:p-0 max-md:text-left">
+                <td className="py-4 pr-4 text-right lining-nums tabular-nums max-md:p-0 max-md:text-left">
                   <span aria-hidden className="etiqueta block text-gris md:hidden">Importe</span>
                   {precio(p.importe)}
                 </td>
-                <td className="py-4 pr-8 text-right tabular-nums max-md:p-0 max-md:text-left">
+                <td className="py-4 pr-8 text-right lining-nums tabular-nums max-md:p-0 max-md:text-left">
                   <span aria-hidden className="etiqueta block text-gris md:hidden">Disponibles</span>
                   <Existencias producto={p} />
                 </td>
@@ -211,7 +211,7 @@ async function Contenido({ searchParams }: Props) {
                   ))}
                   <p className="text-base text-gris">{p.cliente}</p>
                 </div>
-                <p className="tabular-nums md:text-right">
+                <p className="lining-nums tabular-nums md:text-right">
                   {precio(p.total)}
                   <span className="block text-base text-gris">Con envío</span>
                 </p>

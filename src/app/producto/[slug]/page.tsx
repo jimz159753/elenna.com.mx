@@ -154,7 +154,7 @@ async function Ficha({ params }: Props) {
 
             <div className="my-5 lg:mb-4 lg:mt-0">
               {variantes.length > 1 && (
-                <ul aria-label="Colores" className="flex justify-center">
+                <ul aria-label="Colores" className="flex flex-wrap justify-center">
                   {variantes.map((v) => (
                     <li key={v.slug}>
                       <Link

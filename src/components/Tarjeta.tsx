@@ -30,7 +30,7 @@ export function Tarjeta({
           alt={nombre}
           sizes={sizes}
           loading={eager ? "eager" : "lazy"}
-          className="object-contain p-[4%]"
+          className="object-contain p-[4%] transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.035]"
         />
         {p.escena && (
           <Image

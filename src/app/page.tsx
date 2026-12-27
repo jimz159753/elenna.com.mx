@@ -2,6 +2,7 @@ import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Desfile } from "@/components/Desfile";
+import { Aparece, EscenaPortada, Flota, Paralaje, Titulo } from "@/components/Movimiento";
 import { Tarjeta } from "@/components/Tarjeta";
 import { principales } from "@/lib/catalogo";
 import { obtenerProductos } from "@/lib/productos";
@@ -20,21 +21,25 @@ function Portada() {
     fetchPriority: "high",
   });
   return (
-    <section className="relative h-svh min-h-[34rem] overflow-hidden bg-[#a5704f] text-white">
-      <picture>
+    <EscenaPortada className="relative h-svh min-h-[34rem] overflow-hidden bg-[#a5704f] text-white">
+      <picture data-foto className="absolute inset-0">
         <source media="(max-aspect-ratio: 1/1)" srcSet={movil.props.srcSet} sizes="100vw" />
         {/* eslint-disable-next-line jsx-a11y/alt-text -- alt viene en props */}
         <img {...props} className="acercar absolute inset-0 size-full object-cover" />
       </picture>
       <div className="absolute inset-0 bg-linear-to-t from-black/45 via-black/5 to-black/15" />
-      <div className="absolute bottom-10 left-5 right-5 lg:bottom-14 lg:left-11">
-        <h1 className="titular text-[clamp(2.4rem,4.2vw,4.2rem)] uppercase">Piel y lino</h1>
-        <p className="mt-2 text-xl lg:text-2xl">Hecho a mano, hecho para durar.</p>
-        <Link href="/coleccion/todo" className="etiqueta enlace mt-8 inline-block py-2">
-          Descubrir la colección
-        </Link>
+      <div data-texto className="absolute bottom-10 left-5 right-5 lg:bottom-14 lg:left-11">
+        <h1 data-titulo className="titular text-[clamp(2.4rem,4.2vw,4.2rem)] uppercase">Piel y lino</h1>
+        <p data-linea className="mt-2 text-xl lg:text-2xl">
+          Hecho a mano, hecho para durar.
+        </p>
+        <div data-linea className="mt-8">
+          <Link href="/coleccion/todo" className="etiqueta enlace inline-block py-2">
+            Descubrir la colección
+          </Link>
+        </div>
       </div>
-    </section>
+    </EscenaPortada>
   );
 }
 
@@ -54,15 +59,19 @@ function Editorial({
   posicion: string;
 }) {
   return (
-    <section className="relative aspect-[3/4] text-white sm:aspect-[16/9] lg:max-h-[96vh] lg:w-full">
-      <Image src={src} alt={alt} fill sizes="(min-width: 40rem) 100vw, 240vw" className={`object-cover ${posicion}`} />
+    <section className="relative aspect-[3/4] overflow-hidden text-white sm:aspect-[16/9] lg:max-h-[96vh] lg:w-full">
+      <Paralaje>
+        <Image src={src} alt={alt} fill sizes="(min-width: 40rem) 100vw, 240vw" className={`object-cover ${posicion}`} />
+      </Paralaje>
       <div className="absolute inset-0 bg-linear-to-t from-black/55 to-transparent to-55%" />
       <div className="absolute bottom-6 left-5 lg:bottom-10 lg:left-9">
-        <h2 className="titular text-5xl lg:text-6xl">{titulo}</h2>
-        <p className="mt-1 text-xl">{texto}</p>
-        <Link href={href} className="etiqueta enlace mt-5 inline-block py-2">
-          Descubrir
-        </Link>
+        <Titulo className="titular text-5xl lg:text-6xl">{titulo}</Titulo>
+        <Aparece retraso={0.2}>
+          <p className="mt-1 text-xl">{texto}</p>
+          <Link href={href} className="etiqueta enlace mt-5 inline-block py-2">
+            Descubrir
+          </Link>
+        </Aparece>
       </div>
     </section>
   );
@@ -76,11 +85,11 @@ const mosaico = [
 ];
 
 const collage = [
-  { src: "/img/pdp/kimono-terracota.webp", clase: "left-0 top-[8%] w-[34%] lg:w-[17%]", r: "2rem" },
-  { src: "/img/textura/piel-camel.webp", clase: "left-[40%] top-0 w-[24%] lg:left-[24%] lg:top-[30%] lg:w-[11%]", r: "5rem" },
-  { src: "/img/pdp/duna-olivo.webp", clase: "right-0 top-[14%] w-[30%] lg:right-[24%] lg:top-[4%] lg:w-[14%]", r: "3.5rem" },
-  { src: "/img/pdp/brisa-arena.webp", clase: "bottom-0 left-[12%] w-[30%] lg:left-[38%] lg:w-[15%]", r: "1rem" },
-  { src: "/img/pdp/vestido-crudo.webp", clase: "bottom-[4%] right-[6%] w-[36%] lg:right-0 lg:bottom-auto lg:top-[22%] lg:w-[18%]", r: "4rem" },
+  { src: "/img/pdp/kimono-terracota.webp", clase: "left-0 top-[8%] w-[34%] lg:w-[17%]", r: 3 },
+  { src: "/img/textura/piel-camel.webp", clase: "left-[40%] top-0 w-[24%] lg:left-[24%] lg:top-[30%] lg:w-[11%]", r: 8 },
+  { src: "/img/pdp/duna-olivo.webp", clase: "right-0 top-[14%] w-[30%] lg:right-[24%] lg:top-[4%] lg:w-[14%]", r: 5.5 },
+  { src: "/img/pdp/brisa-arena.webp", clase: "bottom-0 left-[12%] w-[30%] lg:left-[38%] lg:w-[15%]", r: 1.5 },
+  { src: "/img/pdp/vestido-crudo.webp", clase: "bottom-[4%] right-[6%] w-[36%] lg:right-0 lg:bottom-auto lg:top-[22%] lg:w-[18%]", r: 6.5 },
 ];
 
 async function DesfilePortada() {
@@ -92,10 +101,10 @@ async function DesfilePortada() {
 
 async function Seleccion() {
   const productos = principales(await obtenerProductos());
-  return productos.slice(0, 6).map((p) => (
-    <li key={p.slug} className="w-[62%] shrink-0 snap-center sm:w-[36%] lg:w-auto">
+  return productos.slice(0, 6).map((p, i) => (
+    <Aparece as="li" key={p.slug} retraso={i * 0.09} className="w-[62%] shrink-0 snap-center sm:w-[36%] lg:w-auto">
       <Tarjeta producto={p} compraRapida sizes="(min-width: 64rem) 16vw, 62vw" />
-    </li>
+    </Aparece>
   ));
 }
 
@@ -110,10 +119,12 @@ export default function Inicio() {
             ["/coleccion/bolsas", "Bolsas de piel"],
             ["/coleccion/ropa", "Ropa de lino"],
             ["/coleccion/todo", "Todo ELENNA"],
-          ].map(([href, nombre]) => (
+          ].map(([href, nombre], i) => (
             <li key={href}>
               <Link href={href} className="transition-opacity hover:opacity-50">
-                {nombre}
+                <Titulo as="span" retraso={i * 0.08}>
+                  {nombre}
+                </Titulo>
               </Link>
             </li>
           ))}
@@ -135,7 +146,7 @@ export default function Inicio() {
       />
 
       <section aria-label="Selección" className="mt-6 bg-olivo px-3 py-10 text-arena lg:px-20 lg:py-12">
-        <ul className="sin-barra -mx-3 flex snap-x gap-2.5 overflow-x-auto px-3 lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-6 lg:overflow-visible lg:px-0">
+        <ul data-grupo className="sin-barra -mx-3 flex snap-x gap-2.5 overflow-x-auto px-3 lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-6 lg:overflow-visible lg:px-0">
           <Suspense fallback={<li className="aspect-[4/7] w-[62%] shrink-0 sm:w-[36%] lg:w-auto" />}>
             <Seleccion />
           </Suspense>
@@ -154,36 +165,38 @@ export default function Inicio() {
       </div>
 
       <ul className="grid grid-cols-2 gap-2.5 px-3 py-12 lg:grid-cols-4 lg:py-16">
-        {mosaico.map((m) => (
-          <li key={m.src} className="relative aspect-[3/4]">
+        {mosaico.map((m, i) => (
+          <Aparece as="li" efecto="cortina" key={m.src} retraso={i * 0.1} className="relative aspect-[3/4] overflow-hidden bg-lienzo">
             <Image src={m.src} alt={m.alt} fill sizes="(min-width: 64rem) 25vw, 50vw" className={`object-cover ${m.posicion}`} />
-          </li>
+          </Aparece>
         ))}
       </ul>
 
       <section className="px-5 pb-12 text-center text-olivo">
-        <h2 className="text-2xl lg:text-3xl">Dos materiales nobles, una misma manera de hacer</h2>
-        <Link href="/nuestra-historia" className="etiqueta enlace mt-4 inline-block py-2">
-          Conoce nuestra historia
-        </Link>
+        <Titulo className="text-2xl lg:text-3xl">Dos materiales nobles, una misma manera de hacer</Titulo>
+        <Aparece retraso={0.3}>
+          <Link href="/nuestra-historia" className="etiqueta enlace mt-4 inline-block py-2">
+            Conoce nuestra historia
+          </Link>
+        </Aparece>
       </section>
 
       <div className="grid sm:grid-cols-2">
         {[
           ["/img/editorial/lino-pantalon.webp", "Conjunto de lino beige con pantalón amplio de holanes, en el bosque"],
           ["/img/editorial/cinturones-piel.webp", "Detalle de dos conjuntos, negro y crudo, con cinturones de piel"],
-        ].map(([src, alt]) => (
-          <div key={src} className="relative aspect-[4/5]">
+        ].map(([src, alt], i) => (
+          <Aparece efecto="cortina" key={src} retraso={i * 0.12} className="relative aspect-[4/5] overflow-hidden bg-lienzo">
             <Image src={src} alt={alt} fill sizes="(min-width: 40rem) 50vw, 100vw" className="object-cover" />
-          </div>
+          </Aparece>
         ))}
       </div>
 
       <section className="relative mt-20 h-[150vw] max-h-[56rem] overflow-hidden lg:h-[52vw]">
         {collage.map((c) => (
-          <div key={c.src} className={`flota absolute aspect-[4/5] ${c.clase}`} style={{ "--recorrido": c.r } as React.CSSProperties}>
+          <Flota key={c.src} recorrido={c.r} className={`absolute aspect-[4/5] ${c.clase}`}>
             <Image src={c.src} alt="" fill sizes="(min-width: 64rem) 18vw, 36vw" className="object-cover" />
-          </div>
+          </Flota>
         ))}
         <a
           href={sitio.instagram}

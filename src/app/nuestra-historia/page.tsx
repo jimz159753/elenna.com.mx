@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Aparece, Lectura, Paralaje, Titulo } from "@/components/Movimiento";
 
 export const metadata: Metadata = { title: "Nuestra historia", description: "Piel y lino: los dos materiales de ELENNA." };
 
@@ -29,24 +30,30 @@ const capitulos = [
 export default function NuestraHistoria() {
   return (
     <>
-      <div className="relative h-[70svh] min-h-96 text-white">
-        <Image src="/img/editorial/editorial-piel.webp" alt="" fill sizes="100vw" loading="eager" className="object-cover object-[70%_50%]" />
-        <h1 className="titular absolute bottom-8 left-5 text-5xl uppercase lg:bottom-12 lg:left-11 lg:text-7xl">Nuestra historia</h1>
+      <div className="relative h-[70svh] min-h-96 overflow-hidden text-white">
+        <Paralaje>
+          <Image src="/img/editorial/editorial-piel.webp" alt="" fill sizes="100vw" loading="eager" className="object-cover object-[70%_50%]" />
+        </Paralaje>
+        <Titulo as="h1" className="titular absolute bottom-8 left-5 text-5xl uppercase lg:bottom-12 lg:left-11 lg:text-7xl">
+          Nuestra historia
+        </Titulo>
       </div>
-      <p className="mx-auto max-w-3xl px-5 py-20 text-center text-2xl leading-snug text-olivo lg:py-28 lg:text-4xl">
+      <Lectura className="mx-auto max-w-3xl px-5 py-20 text-center text-2xl leading-snug text-olivo lg:py-28 lg:text-4xl">
         ELENNA nace de dos materiales que mejoran con el uso. Curtir, tejer y coser con calma, para que cada pieza dure.
-      </p>
+      </Lectura>
       {capitulos.map((c, i) => (
         <section key={c.titulo} className="grid items-center lg:grid-cols-2">
-          <div className={`relative aspect-[4/5] ${i % 2 ? "lg:order-2" : ""}`}>
+          <Aparece efecto="cortina" className={`relative aspect-[4/5] overflow-hidden bg-lienzo ${i % 2 ? "lg:order-2" : ""}`}>
             <Image src={c.src} alt={c.alt} fill sizes="(min-width: 64rem) 50vw, 100vw" className="object-cover" />
-          </div>
+          </Aparece>
           <div className="mx-auto max-w-md px-5 py-14">
-            <h2 className="titular text-5xl text-olivo">{c.titulo}</h2>
-            <p className="mt-5 text-xl">{c.texto}</p>
-            <Link href={c.href} className="etiqueta enlace mt-6 inline-block py-2">
-              {c.enlace}
-            </Link>
+            <Titulo className="titular text-5xl text-olivo">{c.titulo}</Titulo>
+            <Aparece retraso={0.15}>
+              <p className="mt-5 text-xl">{c.texto}</p>
+              <Link href={c.href} className="etiqueta enlace mt-6 inline-block py-2">
+                {c.enlace}
+              </Link>
+            </Aparece>
           </div>
         </section>
       ))}

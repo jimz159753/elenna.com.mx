@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { colecciones, colores, tiposCon, type Producto, type SlugColeccion } from "@/lib/catalogo";
+import { Aparece } from "./Movimiento";
 import { Panel } from "./Panel";
 import { Cerrar } from "./Iconos";
 import { Tarjeta } from "./Tarjeta";
@@ -29,14 +30,14 @@ function Rejilla({
       className={`grid gap-x-2.5 gap-y-10 lg:gap-y-16 ${amplia ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-2 lg:grid-cols-4"}`}
     >
       {conFoto && (
-        <li className="relative col-span-2 row-span-2 aspect-[4/5] lg:col-start-3 lg:row-start-1 lg:aspect-auto">
+        <Aparece as="li" efecto="cortina" className="relative col-span-2 row-span-2 aspect-[4/5] lg:col-start-3 lg:row-start-1 overflow-hidden bg-lienzo lg:aspect-auto">
           <Image src={editorial.src} alt={editorial.alt} fill sizes="(min-width: 64rem) 50vw, 100vw" loading="eager" className="object-cover" />
-        </li>
+        </Aparece>
       )}
       {productos.map((p, i) => (
-        <li key={p.slug}>
+        <Aparece as="li" key={p.slug} retraso={(i % (amplia ? 2 : 4)) * 0.08}>
           <Tarjeta producto={p} eager={i < 4} sizes={amplia ? "(min-width: 64rem) 50vw, 100vw" : undefined} />
-        </li>
+        </Aparece>
       ))}
     </ul>
   );

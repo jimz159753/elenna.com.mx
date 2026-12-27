@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Foto } from "@/components/Foto";
+import { Titulo } from "@/components/Movimiento";
 import { RejillaColeccion } from "@/components/RejillaColeccion";
 import { Tira } from "@/components/Tira";
 import { colecciones, deColeccion, esColeccion, principales } from "@/lib/catalogo";
@@ -26,7 +27,9 @@ async function Contenido({ params }: Props) {
 
   return (
     <>
-      <h1 className="titular px-2 pb-4 pt-8 text-4xl lg:px-12 lg:text-5xl">{colecciones[slug].titulo}</h1>
+      <Titulo as="h1" className="titular px-2 pb-4 pt-8 text-4xl lg:px-12 lg:text-5xl">
+        {colecciones[slug].titulo}
+      </Titulo>
       {productos.length > 0 && (
         <div className="pb-6">
           <Tira etiqueta="Modelos">

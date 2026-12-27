@@ -148,20 +148,6 @@
   }
 }
 
-.desfile {
-  animation: desfile 60s linear infinite;
-  &[data-pausa="true"],
-  &:hover,
-  &:focus-within {
-    animation-play-state: paused;
-  }
-}
-@keyframes desfile {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
 .acercar {
   animation: acercar 9s cubic-bezier(0.2, 0.6, 0.2, 1) both;
 }
@@ -171,26 +157,26 @@
   }
 }
 
-/* Collage: las fotos se desplazan a distinto ritmo donde el navegador lo permite */
-@supports (animation-timeline: view()) {
-  .flota {
-    animation: flota linear both;
-    animation-timeline: view();
+/* Las palabras se recortan con holgura para no cortar acentos ni colas de letras */
+.palabra-mask {
+  margin: -0.2em -0.06em;
+  padding: 0.2em 0.06em;
+}
+
+/* El texto de portada espera oculto a su animación; si el código no llega en 3 s, aparece solo */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .escena-portada:not([data-lista]) [data-texto] {
+    animation: aparecer 0.6s 3s both;
   }
-  @keyframes flota {
-    from {
-      translate: 0 var(--recorrido, 3rem);
-    }
-    to {
-      translate: 0 calc(var(--recorrido, 3rem) * -1);
-    }
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .desfile,
-  .acercar,
-  .flota {
+  .acercar {
     animation: none;
   }
   .panel,

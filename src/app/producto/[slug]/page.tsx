@@ -5,10 +5,13 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Compra } from "@/components/Compra";
 import { Foto } from "@/components/Foto";
+import { Aparece, Titulo } from "@/components/Movimiento";
 import { Tarjeta } from "@/components/Tarjeta";
 import { nombreCompleto, principales, type Producto } from "@/lib/catalogo";
 import { obtenerProductos } from "@/lib/productos";
 import { precio, sitio } from "@/lib/sitio";
+
+const ESCRITORIO = "(min-width: 64rem)";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -37,17 +40,23 @@ function Galeria({ p }: { p: Producto }) {
       aria-label="Fotos del producto"
     >
       <div className={`${marco} bg-lienzo lg:hidden`}>
-        <Foto
-          src={p.imagen}
-          alt={nombre}
-          sizes="(min-width: 64rem) 1px, 88vw"
-          loading="eager"
-          className="object-contain p-6"
-        />
+        <Aparece efecto="fundido" className="absolute inset-0">
+          <Foto
+            src={p.imagen}
+            alt={nombre}
+            sizes="(min-width: 64rem) 1px, 88vw"
+            loading="eager"
+            className="object-contain p-6"
+          />
+        </Aparece>
       </div>
       {!p.escena && (
         <div className="relative hidden aspect-[4/5] bg-lienzo lg:block">
-          {p.imagen && <Image src={p.imagen} alt={nombre} fill sizes="50vw" className="object-contain p-[8%]" />}
+          {p.imagen && (
+            <Aparece efecto="fundido" className="absolute inset-0">
+              <Image src={p.imagen} alt={nombre} fill sizes="50vw" className="object-contain p-[8%]" />
+            </Aparece>
+          )}
         </div>
       )}
       {p.escena && (
@@ -77,7 +86,7 @@ function Galeria({ p }: { p: Producto }) {
       {p.fotos.length > 0 && (
         <div className="contents bg-lienzo lg:grid lg:grid-cols-2">
           {p.fotos.map((foto, i) => (
-            <div key={foto} className={`${marco} bg-lienzo`}>
+            <Aparece efecto="cortina" medios={ESCRITORIO} key={foto} retraso={(i % 2) * 0.12} className={`${marco} bg-lienzo`}>
               <Image
                 src={foto}
                 alt={`${nombre}, foto ${i + 2}`}
@@ -85,12 +94,12 @@ function Galeria({ p }: { p: Producto }) {
                 sizes="(min-width: 64rem) 25vw, 88vw"
                 className="object-contain p-6"
               />
-            </div>
+            </Aparece>
           ))}
         </div>
       )}
       {p.textura && (
-        <div className={marco}>
+        <Aparece efecto="cortina" medios={ESCRITORIO} className={marco}>
           <Image
             src={p.textura}
             alt={`Textura ${p.coleccion === "bolsas" ? "de la piel" : "del lino"}`}
@@ -98,7 +107,7 @@ function Galeria({ p }: { p: Producto }) {
             sizes={sizes}
             className="object-cover"
           />
-        </div>
+        </Aparece>
       )}
     </div>
   );
@@ -149,7 +158,9 @@ async function Ficha({ params }: Props) {
             </div>
 
             <div className="relative my-2 hidden min-h-64 flex-1 lg:block">
-              <Foto src={p.imagen} alt={nombreCompleto(p)} sizes="40vw" loading="eager" className="object-contain" />
+              <Aparece efecto="fundido" className="absolute inset-0">
+                <Foto src={p.imagen} alt={nombreCompleto(p)} sizes="40vw" loading="eager" className="object-contain" />
+              </Aparece>
             </div>
 
             <div className="my-5 lg:mb-4 lg:mt-0">
@@ -179,8 +190,8 @@ async function Ficha({ params }: Props) {
       </div>
 
       <section className="grid gap-x-16 gap-y-8 px-4 pt-14 lg:grid-cols-2 lg:px-20 lg:pt-24">
-        <div className="text-2xl leading-snug lg:text-[2rem]">{p.descripcion}</div>
-        <div className="border-t border-linea">
+        <Aparece className="text-2xl leading-snug lg:text-[2rem]">{p.descripcion}</Aparece>
+        <Aparece retraso={0.12} className="border-t border-linea">
           {p.detalles.length > 0 && (
             <Desplegable titulo="Detalles" abierto>
               <ul className="list-inside list-disc">
@@ -202,16 +213,16 @@ async function Ficha({ params }: Props) {
               Más información
             </Link>
           </Desplegable>
-        </div>
+        </Aparece>
       </section>
 
       <section className="px-3 pt-20 lg:pt-28">
-        <h2 className="titular mb-6 px-1 text-3xl lg:text-4xl">También te puede gustar</h2>
+        <Titulo className="titular mb-6 px-1 text-3xl lg:text-4xl">También te puede gustar</Titulo>
         <ul className="grid grid-cols-2 gap-x-2.5 gap-y-10 lg:grid-cols-4">
-          {relacionados.map((r) => (
-            <li key={r.slug}>
+          {relacionados.map((r, i) => (
+            <Aparece as="li" key={r.slug} retraso={i * 0.09}>
               <Tarjeta producto={r} />
-            </li>
+            </Aparece>
           ))}
         </ul>
       </section>

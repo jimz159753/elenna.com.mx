@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { principales, tiposCon, type Coleccion } from "@/lib/catalogo";
+import { CON_MOVIMIENTO, gsap, useGSAP } from "@/lib/gsap";
 import { abrirBolsa, useFavoritos, usePiezas } from "@/lib/tienda";
 import { Buscador } from "./Buscador";
 import { useCatalogo } from "./CatalogoProvider";
@@ -97,6 +98,25 @@ export function Cabecera() {
     return () => window.removeEventListener("scroll", medir);
   }, []);
 
+  const desplegado = useRef<HTMLDivElement>(null);
+  const estabaAbierto = useRef(false);
+  useGSAP(
+    () => {
+      const el = desplegado.current;
+      const yaAbierto = estabaAbierto.current;
+      estabaAbierto.current = Boolean(el);
+      if (!el) return;
+      gsap.matchMedia().add(CON_MOVIMIENTO, () => {
+        // Al pasar de un menú a otro solo cambia el contenido; el fondo no se vuelve a desplegar.
+        if (!yaAbierto) {
+          gsap.from(el, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.6, clearProps: "clipPath" });
+        }
+        gsap.from(el.children, { y: 18, opacity: 0, duration: 0.7, stagger: 0.06, clearProps: "transform,opacity" });
+      });
+    },
+    { dependencies: [submenu], revertOnUpdate: true },
+  );
+
   const portada = ruta === "/";
   const claro = portada && arriba && !submenu;
   const activo = menus.find((m) => m.id === submenu);
@@ -176,7 +196,7 @@ export function Cabecera() {
         </div>
 
         {activo && (
-          <div className="absolute inset-x-0 top-full hidden grid-cols-4 gap-2.5 border-b border-linea bg-white px-3 pb-8 pt-4 lg:grid">
+          <div ref={desplegado} className="absolute inset-x-0 top-full hidden grid-cols-4 gap-2.5 border-b border-linea bg-white px-3 pb-8 pt-4 lg:grid">
             <Suspense fallback={<div />}>
               <EnlacesSubmenu coleccion={activo.id} alElegir={cerrar} />
             </Suspense>
@@ -199,7 +219,7 @@ export function Cabecera() {
           </div>
           <nav aria-label="Menú móvil" className="mt-6">
             {menus.map((m) => (
-              <details key={m.id} name="menu-movil" className="group border-b border-linea">
+              <details data-entra key={m.id} name="menu-movil" className="group border-b border-linea">
                 <summary className="flex list-none items-center justify-between py-4 text-3xl">
                   {m.nombre}
                   <span aria-hidden className="text-2xl transition-transform group-open:rotate-45">
@@ -219,6 +239,7 @@ export function Cabecera() {
               </details>
             ))}
             <Link
+              data-entra
               href="/coleccion/todo"
               onClick={() => setMovil(false)}
               className="block border-b border-linea py-4 text-3xl"
@@ -232,7 +253,7 @@ export function Cabecera() {
               ["/ayuda", "Ayuda"],
               ["/favoritos", `Favoritos (${favoritos.length})`],
             ].map(([href, nombre]) => (
-              <li key={href}>
+              <li data-entra key={href}>
                 <Link href={href} onClick={() => setMovil(false)} className="block py-2">
                   {nombre}
                 </Link>

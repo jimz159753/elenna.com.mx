@@ -19,7 +19,7 @@ function Linea({ l }: { l: LineaConProducto }) {
   const { producto: p, slug, talla, cantidad } = l;
   const quedan = p.existencias ?? Infinity;
   return (
-    <li className="flex gap-4 border-b border-linea py-5">
+    <li data-entra className="flex gap-4 border-b border-linea py-5">
       <Link href={`/producto/${slug}`} onClick={cerrarBolsa} className="relative aspect-[4/5] w-24 shrink-0 bg-lienzo">
         <Foto src={p.imagen} alt="" sizes="96px" className="object-contain p-1" />
       </Link>

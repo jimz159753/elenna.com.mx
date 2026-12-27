@@ -53,6 +53,7 @@ salud (`/api/salud`). Hace falta un servicio PostgreSQL y la variable `DATABASE_
 | Envío, plazos, cambios, Instagram, dominio | `src/lib/sitio.ts` |
 | Portada | `src/app/page.tsx` |
 | Colores, tipografía y botones | `src/app/globals.css` |
+| Animaciones (GSAP) | `src/components/Movimiento.tsx`, `src/lib/gsap.ts` |
 | Pedido y cobro | `src/app/checkout/acciones.ts`, `src/lib/pedidos.ts` |
 
 ### Imágenes

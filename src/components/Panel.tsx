@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { CON_MOVIMIENTO, gsap, useGSAP } from "@/lib/gsap";
 
 const lados = {
   derecha: "ml-auto h-dvh w-full max-w-md [--fuera:translateX(100%)]",
@@ -30,6 +31,18 @@ export function Panel({
     if (abierto && !d.open) d.showModal();
     if (!abierto && d.open) d.close();
   }, [abierto]);
+
+  // Los elementos marcados con data-entra llegan escalonados mientras el panel se desliza.
+  useGSAP(
+    () => {
+      const filas = ref.current?.querySelectorAll("[data-entra]");
+      if (!abierto || !filas?.length) return;
+      gsap.matchMedia().add(CON_MOVIMIENTO, () => {
+        gsap.from(filas, { y: 28, opacity: 0, duration: 0.8, delay: 0.12, stagger: 0.06, clearProps: "transform,opacity" });
+      });
+    },
+    { dependencies: [abierto], revertOnUpdate: true },
+  );
 
   return (
     <dialog

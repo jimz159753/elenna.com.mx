@@ -82,9 +82,12 @@ export async function leerPedidos(entrega: Entrega | null, conPruebas: boolean) 
   const sql = db();
   const visibles = conPruebas ? sql`` : sql`and not ${marcaPrueba()}`;
   const antiguosPrimero = entrega === "pendiente" || entrega === "preparado";
-  const [cuentas, pedidos] = await Promise.all([
+  const [cuentas, [{ pruebas }], pedidos] = await Promise.all([
     sql<{ entrega: Entrega; n: number }[]>`
       select p.entrega, count(*)::int as n from pedidos p where p.estado = 'pagado' ${visibles} group by p.entrega`,
+    sql<{ pruebas: number }[]>`
+      select count(*)::int as pruebas from pedidos p
+      where p.pagado is not null and p.estado in ('pagado', 'reembolsado') and ${marcaPrueba()}`,
     sql<PedidoVendido[]>`
       select p.id, p.numero, p.estado, p.entrega, p.pagado, ${marcaPrueba()} as prueba,
              p.nombre, p.apellidos, p.correo, p.telefono, p.calle, p.interior, p.colonia, p.cp, p.ciudad, p.estado_mx,
@@ -98,5 +101,5 @@ export async function leerPedidos(entrega: Entrega | null, conPruebas: boolean) 
         ${visibles}
       order by p.pagado ${antiguosPrimero ? sql`asc` : sql`desc`} limit ${MAX_PEDIDOS}`,
   ]);
-  return { pedidos, cuentas: Object.fromEntries(cuentas.map((c) => [c.entrega, c.n])) as Partial<Record<Entrega, number>> };
+  return { pedidos, pruebas, cuentas: Object.fromEntries(cuentas.map((c) => [c.entrega, c.n])) as Partial<Record<Entrega, number>> };
 }

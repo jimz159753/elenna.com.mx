@@ -25,13 +25,14 @@ export async function accesoCerrado() {
 const secciones = [
   { ruta: "/admin", nombre: "Productos" },
   { ruta: "/admin/inventario", nombre: "Inventario" },
+  { ruta: "/admin/pedidos", nombre: "Pedidos" },
   { ruta: "/admin/ventas", nombre: "Ventas" },
 ];
 
 export function Navegacion({ actual }: { actual: string }) {
   return (
     <div className="mb-8 flex flex-wrap items-center justify-between gap-x-6 border-b border-linea">
-      <nav aria-label="Panel" className="flex flex-wrap gap-x-6">
+      <nav aria-label="Panel" className="flex flex-wrap gap-x-3.5 sm:gap-x-6">
         {secciones.map((s) => (
           <Link
             key={s.ruta}

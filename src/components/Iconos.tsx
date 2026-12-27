@@ -30,12 +30,6 @@ export const Menu = ({ className = "size-6" }: Props) => (
     <path d="M3 8h18M3 16h18" />
   </svg>
 );
-export const Lupa = ({ className = "size-5" }: Props) => (
-  <svg {...base} className={className}>
-    <circle cx="10.5" cy="10.5" r="6.5" />
-    <path d="m15.5 15.5 5 5" />
-  </svg>
-);
 export const Flecha = ({ className = "size-6" }: Props) => (
   <svg {...base} className={className}>
     <path d="m9 5 7 7-7 7" />

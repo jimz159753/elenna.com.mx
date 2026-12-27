@@ -7,9 +7,8 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { principales, tiposCon, type Coleccion } from "@/lib/catalogo";
 import { CON_MOVIMIENTO, gsap, useGSAP } from "@/lib/gsap";
 import { abrirBolsa, useFavoritos, usePiezas } from "@/lib/tienda";
-import { Buscador } from "./Buscador";
 import { useCatalogo } from "./CatalogoProvider";
-import { Bolsa, Cerrar, Corazon, Lupa, Menu } from "./Iconos";
+import { Bolsa, Cerrar, Corazon, Menu } from "./Iconos";
 import { Panel } from "./Panel";
 
 const menus: { id: Coleccion; nombre: string; fotos: { src: string; alt: string }[] }[] = [
@@ -78,7 +77,6 @@ export function Cabecera() {
   const [arriba, setArriba] = useState(true);
   const [submenu, setSubmenu] = useState<Coleccion | null>(null);
   const [movil, setMovil] = useState(false);
-  const [buscar, setBuscar] = useState(false);
   const piezas = usePiezas();
   const favoritos = useFavoritos();
 
@@ -128,9 +126,6 @@ export function Cabecera() {
             <button type="button" aria-label="Abrir menú" onClick={() => setMovil(true)} className="-ml-1 p-2 lg:hidden">
               <Menu />
             </button>
-            <button type="button" aria-label="Buscar" onClick={() => setBuscar(true)} className="p-2 lg:hidden">
-              <Lupa />
-            </button>
             <nav aria-label="Principal" className="etiqueta hidden h-16 items-center gap-5 whitespace-nowrap lg:flex xl:gap-8">
               {menus.map((m) => (
                 <Link
@@ -158,9 +153,6 @@ export function Cabecera() {
             <Link href="/ayuda" className="hidden lg:block">
               Ayuda
             </Link>
-            <button type="button" onClick={() => setBuscar(true)} className="etiqueta hidden lg:block">
-              Buscar
-            </button>
             <div className="flex">
               <Link
                 href="/favoritos"
@@ -242,8 +234,6 @@ export function Cabecera() {
           </ul>
         </div>
       </Panel>
-
-      <Buscador abierto={buscar} alCerrar={() => setBuscar(false)} />
     </>
   );
 }

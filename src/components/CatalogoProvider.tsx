@@ -5,7 +5,7 @@ import type { Producto } from "@/lib/catalogo";
 
 const Contexto = createContext<Promise<Producto[]> | null>(null);
 
-/** Comparte los productos con la bolsa, los favoritos, el menú y el buscador. */
+/** Comparte los productos con la bolsa, los favoritos y el menú. */
 export function CatalogoProvider({ productos, children }: { productos: Promise<Producto[]>; children: React.ReactNode }) {
   return <Contexto value={productos}>{children}</Contexto>;
 }

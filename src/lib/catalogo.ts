@@ -89,3 +89,7 @@ export const tiposCon = (productos: Producto[], coleccion: Coleccion) =>
 
 export const nombreCompleto = (p: Producto) =>
   p.color && colores[p.color] ? `${p.nombre}, ${colores[p.color].nombre.toLowerCase()}` : p.nombre;
+
+/** "Josefa, Rojo": distingue los colores de un mismo modelo en el panel. */
+export const conColor = (p: { nombre: string; color: string | null }) =>
+  [p.nombre, p.color && (colores[p.color]?.nombre ?? p.color)].filter(Boolean).join(", ");

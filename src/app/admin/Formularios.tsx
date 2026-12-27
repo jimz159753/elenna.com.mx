@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { startTransition, useActionState, useId, useState } from "react";
 import { colores, tipos, type Coleccion } from "@/lib/catalogo";
 import { entrar, guardarProducto } from "./acciones";
@@ -68,7 +69,6 @@ export function EditorProducto({ producto: p }: { producto?: ProductoEditable })
         {p && !p.activo && <span className="etiqueta ml-3 text-gris">Oculto</span>}
       </h2>
       {p && <input type="hidden" name="id" value={p.id} />}
-      <input type="hidden" name="previas" value={p?.existencias ?? ""} />
       <Campo nombre="Nombre" ancho="col-span-2">
         <input name="nombre" required maxLength={200} defaultValue={p?.nombre} className="campo" />
       </Campo>
@@ -81,17 +81,28 @@ export function EditorProducto({ producto: p }: { producto?: ProductoEditable })
           className="campo"
         />
       </Campo>
-      <Campo nombre="Cantidad disponible" ancho="lg:col-span-2">
-        <input
-          name="existencias"
-          type="number"
-          min={0}
-          step={1}
-          defaultValue={p?.existencias ?? ""}
-          placeholder="Sin límite"
-          className="campo placeholder:text-gris"
-        />
-      </Campo>
+      {p ? (
+        <div className="lg:col-span-2">
+          <span className="etiqueta block text-gris">Disponibles</span>
+          <p className="flex flex-wrap items-center gap-x-4 lining-nums">
+            {p.existencias ?? "Sin límite"}
+            <Link href="/admin/inventario" className="etiqueta enlace py-3">
+              Ir a Inventario
+            </Link>
+          </p>
+        </div>
+      ) : (
+        <Campo nombre="Cantidad inicial" ancho="lg:col-span-2">
+          <input
+            name="existencias"
+            type="number"
+            min={0}
+            step={1}
+            placeholder="Sin límite"
+            className="campo placeholder:text-gris"
+          />
+        </Campo>
+      )}
       <details className="col-span-full">
         <summary className="etiqueta enlace py-3.5">Descripción, color, tallas y categoría</summary>
         <div className="grid grid-cols-2 gap-x-6 gap-y-5 pt-4 lg:grid-cols-4">

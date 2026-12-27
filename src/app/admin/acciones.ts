@@ -44,7 +44,7 @@ function aCentavos(texto: string) {
 /** Vacío = sin límite (null); undefined si no es un entero válido. */
 const aExistencias = (texto: string) => (texto === "" ? null : /^\d{1,6}$/.test(texto) ? Number(texto) : undefined);
 
-/** Crea o actualiza un producto. Si vuelve a haber piezas, manda los correos pendientes. */
+/** Crea o actualiza un producto. La cantidad solo se toma al crearlo; después se cambia en Inventario. */
 export async function guardarProducto(_previo: Resultado, form: FormData): Promise<Resultado> {
   if (!(await esAdmin())) return error(SESION_VENCIDA);
   const texto = (campo: string, largo = 200) =>
@@ -76,24 +76,13 @@ export async function guardarProducto(_previo: Resultado, form: FormData): Promi
   };
 
   let productoId = id;
-  let volvio = false;
+  let disponible = false;
   try {
     if (id) {
-      const previas = aExistencias(texto("previas")) ?? null;
-      const fallo = await db().begin(async (tx) => {
-        const [p] = await tx<{ existencias: number | null; activo: boolean }[]>`
-          select existencias, activo from productos where id = ${id} for update`;
-        if (!p) return "Este producto ya no existe.";
-        const cambiaCantidad = existencias !== previas;
-        // Una venta pudo descontar piezas mientras se editaba: no la borres con un número viejo.
-        if (cambiaCantidad && p.existencias !== previas)
-          return `La cantidad cambió a ${p.existencias ?? "sin límite"} mientras editabas. Recarga la página y corrígela.`;
-        const finales = cambiaCantidad ? existencias : p.existencias;
-        await tx`update productos set ${tx({ ...datos, existencias: finales })} where id = ${id}`;
-        volvio = datos.activo && finales !== 0;
-        return null;
-      });
-      if (fallo) return error(fallo);
+      const [p] = await db()<{ existencias: number | null; activo: boolean }[]>`
+        update productos set ${db()(datos)} where id = ${id} returning existencias, activo`;
+      if (!p) return error("Este producto ya no existe.");
+      disponible = p.activo && p.existencias !== 0;
     } else {
       const modelo = aSlug(nombre);
       if (!modelo) return error("El nombre necesita al menos una letra o un número.");
@@ -112,7 +101,7 @@ export async function guardarProducto(_previo: Resultado, form: FormData): Promi
 
   refresh();
   if (!id) return { ok: true, mensaje: "Producto agregado." };
-  return volvio ? avisarExistencia(productoId, "Guardado.") : { ok: true, mensaje: "Guardado." };
+  return disponible ? avisarExistencia(productoId, "Guardado.") : { ok: true, mensaje: "Guardado." };
 }
 
 /** Manda los correos pendientes de un producto que ya tiene piezas y completa el mensaje de guardado. */
@@ -122,25 +111,27 @@ async function avisarExistencia(productoId: string, mensaje: string): Promise<Re
     return { ok: true, mensaje: n ? `${mensaje} Correos de aviso enviados: ${n}.` : mensaje };
   } catch (e) {
     console.error("No se pudieron enviar los avisos", e);
-    return error(`${mensaje} Los correos de aviso no salieron y siguen pendientes en Productos.`);
+    return error(`${mensaje} Los correos de aviso no salieron y siguen pendientes en Inventario.`);
   }
 }
 
-/** Suma o resta piezas sobre la cantidad actual, para no borrar una venta que entre al mismo tiempo. */
+/** Suma, resta o corrige la cantidad sin borrar una venta que entre al mismo tiempo. */
 export async function ajustarExistencias(_previo: Resultado, form: FormData): Promise<Resultado> {
   if (!(await esAdmin())) return error(SESION_VENCIDA);
   const id = String(form.get("id") ?? "");
   const modo = form.get("modo");
   const n = aExistencias(String(form.get("piezas") ?? "").trim());
-  if (n === null || n === undefined || (modo !== "fijar" && n === 0)) return error("Escribe cuántas piezas.");
+  if (n === undefined || (modo !== "corregir" && !n)) return error("Escribe cuántas piezas.");
 
-  let p: { existencias: number; activo: boolean } | undefined;
+  let p: { existencias: number | null; activo: boolean } | undefined;
   try {
-    if (modo === "fijar") {
-      [p] = await db()<{ existencias: number; activo: boolean }[]>`
-        update productos set existencias = ${n} where id = ${id} and existencias is null returning existencias, activo`;
+    if (modo === "corregir") {
+      const previas = aExistencias(String(form.get("previas") ?? "")) ?? null;
+      [p] = await db()<{ existencias: number | null; activo: boolean }[]>`
+        update productos set existencias = ${n}
+        where id = ${id} and existencias is not distinct from ${previas}::int returning existencias, activo`;
     } else {
-      const cambio = modo === "restar" ? -n : n;
+      const cambio = modo === "restar" ? -Number(n) : Number(n);
       [p] = await db()<{ existencias: number; activo: boolean }[]>`
         update productos set existencias = existencias + ${cambio}
         where id = ${id} and existencias + ${cambio} between 0 and 999999 returning existencias, activo`;
@@ -151,8 +142,9 @@ export async function ajustarExistencias(_previo: Resultado, form: FormData): Pr
   }
   refresh();
   if (!p) return error(modo === "restar" ? "No hay tantas piezas disponibles." : "La cantidad cambió. Revísala e inténtalo de nuevo.");
-  const mensaje = `Guardado. ${p.existencias === 1 ? "Queda 1" : `Quedan ${p.existencias}`}.`;
-  return modo !== "restar" && p.activo && p.existencias > 0 ? avisarExistencia(id, mensaje) : { ok: true, mensaje };
+  const quedan = p.existencias === null ? "Sin límite" : p.existencias === 1 ? "Queda 1" : `Quedan ${p.existencias}`;
+  const mensaje = `Guardado. ${quedan}.`;
+  return modo !== "restar" && p.activo && p.existencias !== 0 ? avisarExistencia(id, mensaje) : { ok: true, mensaje };
 }
 
 /** Cambia el paso del envío de un pedido pagado. No le avisa al cliente. */

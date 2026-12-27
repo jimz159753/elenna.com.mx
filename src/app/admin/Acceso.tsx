@@ -24,6 +24,7 @@ export async function accesoCerrado() {
 
 const secciones = [
   { ruta: "/admin", nombre: "Productos" },
+  { ruta: "/admin/inventario", nombre: "Inventario" },
   { ruta: "/admin/ventas", nombre: "Ventas" },
 ];
 

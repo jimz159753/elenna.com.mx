@@ -27,3 +27,5 @@ export const precio = (centavos: number) => `${formato.format(centavos / 100)} M
 
 export const calcularEnvio = (subtotal: number) =>
   subtotal === 0 || subtotal >= sitio.envio.gratisDesde ? 0 : sitio.envio.costo;
+/** Sin "MXN", para que los importes del panel quepan en una línea en el celular. */
+export const pesos = (centavos: number) => precio(centavos).replace(" MXN", "");

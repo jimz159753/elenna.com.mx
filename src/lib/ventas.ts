@@ -14,7 +14,7 @@ export const periodos = {
 export type Periodo = keyof typeof periodos;
 
 export type VentaProducto = {
-  id: string; nombre: string; color: string | null; activo: boolean; existencias: number | null;
+  id: string; nombre: string; color: string | null; activo: boolean;
   piezas: number; importe: number;
 };
 // Mercado Pago pone el prefijo ORDTST a las órdenes hechas con credenciales de prueba.
@@ -31,7 +31,7 @@ export async function leerVentas(periodo: Periodo, conPruebas: boolean) {
 
   const [productos, serie, [totales]] = await Promise.all([
     sql<VentaProducto[]>`
-      select pr.id, pr.nombre, pr.color, pr.activo, pr.existencias,
+      select pr.id, pr.nombre, pr.color, pr.activo,
              coalesce(v.piezas, 0)::int as piezas, coalesce(v.importe, 0)::float8 as importe
       from productos pr
       left join (select l.producto_id, sum(l.cantidad) as piezas, sum(l.cantidad * l.precio) as importe

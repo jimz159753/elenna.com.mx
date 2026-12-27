@@ -113,6 +113,29 @@
   }
 }
 
+/* Panel de administración: letra sans y campos con borde, para leer datos de un vistazo */
+.tablero {
+  background: var(--color-lienzo);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  .etiqueta {
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .campo {
+    border: 1px solid #a8a499;
+    background-color: #fff;
+    padding: 0.5rem 0.75rem;
+    font-family: inherit;
+    font-size: 1rem;
+    &:focus {
+      border-color: var(--color-tinta);
+      box-shadow: 0 0 0 1px var(--color-tinta);
+    }
+  }
+}
+
 /* El logo se usa como máscara para poder pintarlo en cualquier color */
 .logo {
   aspect-ratio: 481 / 92;

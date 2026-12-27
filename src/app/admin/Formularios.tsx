@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { startTransition, useActionState, useId, useState } from "react";
-import { colores, tipos, type Coleccion } from "@/lib/catalogo";
+import { colores, conColor, tipos, type Coleccion } from "@/lib/catalogo";
 import { entrar, guardarProducto } from "./acciones";
+import { Insignia } from "./Insignia";
 
 export type ProductoEditable = {
   id: string;
@@ -41,7 +42,7 @@ export function Entrada() {
 function Campo({ nombre, ancho, children }: { nombre: string; ancho?: string; children: React.ReactNode }) {
   return (
     <label className={`block ${ancho ?? ""}`}>
-      <span className="etiqueta block text-gris">{nombre}</span>
+      <span className="etiqueta block pb-1.5 text-gris">{nombre}</span>
       {children}
     </label>
   );
@@ -63,10 +64,10 @@ export function EditorProducto({ producto: p }: { producto?: ProductoEditable })
       }}
       className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-6"
     >
-      <h2 id={titulo} className="col-span-full text-3xl">
-        {p?.nombre ?? "Producto nuevo"}
-        {p?.existencias === 0 && <span className="etiqueta ml-3 text-[#9b2c1f]">Agotado</span>}
-        {p && !p.activo && <span className="etiqueta ml-3 text-gris">Oculto</span>}
+      <h2 id={titulo} className="col-span-full flex flex-wrap items-center gap-2 text-lg font-semibold">
+        {p ? conColor(p) : "Producto nuevo"}
+        {p?.existencias === 0 && <Insignia tono="rojo">Agotado</Insignia>}
+        {p && !p.activo && <Insignia tono="gris">Oculto</Insignia>}
       </h2>
       {p && <input type="hidden" name="id" value={p.id} />}
       <Campo nombre="Nombre" ancho="col-span-2">
@@ -84,8 +85,8 @@ export function EditorProducto({ producto: p }: { producto?: ProductoEditable })
       {p ? (
         <div className="lg:col-span-2">
           <span className="etiqueta block text-gris">Disponibles</span>
-          <p className="flex flex-wrap items-center gap-x-4 lining-nums">
-            {p.existencias ?? "Sin límite"}
+          <p className="flex flex-wrap items-center gap-x-4 text-base">
+            <strong className="font-semibold">{p.existencias ?? "Sin límite"}</strong>
             <Link href="/admin/inventario" className="etiqueta enlace py-3">
               Ir a Inventario
             </Link>

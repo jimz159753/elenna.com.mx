@@ -7,6 +7,7 @@ import { hayCorreo } from "@/lib/correo";
 import { db } from "@/lib/db";
 import { accesoCerrado, Navegacion, Nota } from "../Acceso";
 import { marcarAvisado } from "../acciones";
+import { Insignia } from "../Insignia";
 import { Ajuste } from "./Ajuste";
 
 export const metadata: Metadata = { title: "Inventario", robots: { index: false, follow: false } };
@@ -23,7 +24,7 @@ function Avisos({ avisos, producto: p }: { avisos: Aviso[]; producto: ProductoIn
   const disponible = p.activo && p.existencias !== 0;
   return (
     <div className="mt-6 border-t border-linea pt-4">
-      <h3 className="text-xl">
+      <h3 className="font-semibold">
         {avisos.length === 1 ? "1 persona espera" : `${avisos.length} personas esperan`} esta pieza
       </h3>
       <ul className="mt-2">
@@ -51,19 +52,23 @@ function Avisos({ avisos, producto: p }: { avisos: Aviso[]; producto: ProductoIn
           );
         })}
       </ul>
-      {!disponible && <p className="mt-2 text-base text-gris">Podrás escribirles cuando pongas piezas disponibles.</p>}
+      {!disponible && <p className="mt-2 text-gris">Podrás escribirles cuando pongas piezas disponibles.</p>}
     </div>
   );
 }
 
 function Disponibles({ existencias: n }: { existencias: number | null }) {
-  if (n === null) return <p className="text-xl text-gris">Sin límite</p>;
+  if (n === null) return (
+    <p>
+      <Insignia tono="gris">Sin límite</Insignia>
+    </p>
+  );
   return (
     <p>
-      <span className="block text-3xl lining-nums tabular-nums">{n}</span>
-      <span className={`etiqueta ${n <= POCAS ? "text-[#9b2c1f]" : "text-gris"}`}>
+      <span className="block pb-1 text-3xl font-semibold leading-none tabular-nums">{n}</span>
+      <Insignia tono={n === 0 ? "rojo" : n <= POCAS ? "naranja" : "verde"}>
         {n === 0 ? "Agotado" : n <= POCAS ? "Quedan pocas" : "Disponibles"}
-      </span>
+      </Insignia>
     </p>
   );
 }
@@ -94,18 +99,18 @@ async function Contenido() {
           ? `Ningún producto visible tiene ${POCAS} piezas o menos.`
           : `${porReponer === 1 ? "1 producto visible tiene" : `${porReponer} productos visibles tienen`} ${POCAS} piezas o menos.`}
       </p>
-      <ul className="mt-6 border-t border-tinta">
+      <ul className="mt-5 space-y-3">
         {productos.map((p) => {
           const suyos = avisos.filter((a) => a.producto_id === p.id);
           return (
-            <li key={p.id} className="border-b border-linea py-5">
-              <div className="grid grid-cols-[4rem_1fr_auto] items-center gap-x-4 gap-y-3 md:grid-cols-[4rem_1fr_8rem_17rem] md:gap-x-6">
+            <li key={p.id} className="border border-linea bg-white p-4">
+              <div className="grid grid-cols-[4rem_1fr_auto] items-center gap-x-4 gap-y-3 md:grid-cols-[4rem_1fr_9rem_18rem] md:gap-x-6">
                 <div className="relative aspect-[4/5] overflow-hidden bg-lienzo">
                   <Foto src={p.imagen} alt="" sizes="4rem" className="object-contain p-1" />
                 </div>
-                <h2 className="text-xl">
-                  {conColor(p)}
-                  {!p.activo && <span className="etiqueta block text-gris">Oculto</span>}
+                <h2 className="text-base font-semibold">
+                  <span className="mr-2">{conColor(p)}</span>
+                  {!p.activo && <Insignia tono="gris">Oculto</Insignia>}
                 </h2>
                 <Disponibles existencias={p.existencias} />
                 <div className="max-md:col-span-full">
@@ -123,11 +128,11 @@ async function Contenido() {
 
 export default function Inventario() {
   return (
-    <div className="mx-auto min-h-[60vh] max-w-5xl px-5 pb-14 lining-nums">
-      <h1 className="titular pb-8 pt-12 text-5xl">Inventario</h1>
+    <>
+      <h1 className="titular pb-6 pt-10 text-5xl">Inventario</h1>
       <Suspense>
         <Contenido />
       </Suspense>
-    </div>
+    </>
   );
 }

@@ -23,15 +23,15 @@ async function Contenido() {
           recargar. Las cantidades se llevan en Inventario.
         </Nota>
       </div>
-      <ul>
+      <ul className="space-y-4">
         {productos.map((p) => (
-          <li key={p.id} className="border-t border-linea py-8">
+          <li key={p.id} className="border border-linea bg-white p-4 sm:p-6">
             <EditorProducto producto={p} />
           </li>
         ))}
       </ul>
-      <details className="border-y border-linea py-6">
-        <summary className="py-2 text-2xl">Agregar un producto</summary>
+      <details className="mt-4 border border-linea bg-white p-4 sm:p-6">
+        <summary className="py-2 text-lg font-semibold">Agregar un producto</summary>
         <div className="pt-6">
           <EditorProducto />
         </div>
@@ -42,11 +42,11 @@ async function Contenido() {
 
 export default function Panel() {
   return (
-    <div className="mx-auto min-h-[60vh] max-w-5xl px-5">
-      <h1 className="titular pb-8 pt-12 text-5xl">Productos</h1>
+    <>
+      <h1 className="titular pb-6 pt-10 text-5xl">Productos</h1>
       <Suspense>
         <Contenido />
       </Suspense>
-    </div>
+    </>
   );
 }

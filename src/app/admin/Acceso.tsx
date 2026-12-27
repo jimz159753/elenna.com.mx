@@ -5,7 +5,7 @@ import { hayBaseDeDatos } from "@/lib/db";
 import { salir } from "./acciones";
 import { Entrada } from "./Formularios";
 
-export const Nota = ({ children }: { children: React.ReactNode }) => <p className="max-w-2xl text-xl">{children}</p>;
+export const Nota = ({ children }: { children: React.ReactNode }) => <p className="max-w-2xl text-base">{children}</p>;
 
 /** Lo que se muestra en lugar del panel cuando no se puede entrar, o null si la sesión es válida. */
 export async function accesoCerrado() {
@@ -26,19 +26,19 @@ const secciones = [
   { ruta: "/admin", nombre: "Productos" },
   { ruta: "/admin/inventario", nombre: "Inventario" },
   { ruta: "/admin/pedidos", nombre: "Pedidos" },
-  { ruta: "/admin/ventas", nombre: "Ventas" },
+  { ruta: "/admin/estadisticas", nombre: "Estadísticas" },
 ];
 
 export function Navegacion({ actual }: { actual: string }) {
   return (
-    <div className="mb-8 flex flex-wrap items-center justify-between gap-x-6 border-b border-linea">
-      <nav aria-label="Panel" className="flex flex-wrap gap-x-3.5 sm:gap-x-6">
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+      <nav aria-label="Panel" className="grid w-full grid-cols-2 border border-linea bg-white sm:flex sm:w-auto">
         {secciones.map((s) => (
           <Link
             key={s.ruta}
             href={s.ruta}
             aria-current={s.ruta === actual ? "page" : undefined}
-            className="etiqueta -mb-px flex min-h-11 items-center border-b border-transparent text-gris aria-[current]:border-tinta aria-[current]:text-tinta"
+            className="etiqueta flex min-h-11 items-center justify-center px-5 text-tinta transition-colors hover:bg-lienzo aria-[current]:bg-olivo aria-[current]:text-white"
           >
             {s.nombre}
           </Link>

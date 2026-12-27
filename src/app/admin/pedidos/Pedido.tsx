@@ -3,6 +3,7 @@
 import { startTransition, useOptimistic, useState } from "react";
 import { entregas, type Entrega } from "@/lib/entregas";
 import { cambiarEntrega, type Resultado } from "../acciones";
+import { tonoEntrega, tonos } from "../Insignia";
 
 /** Guarda el estatus en cuanto se elige. */
 export function EstatusEntrega({ id, numero, entrega }: { id: string; numero: string; entrega: Entrega }) {
@@ -12,7 +13,7 @@ export function EstatusEntrega({ id, numero, entrega }: { id: string; numero: st
   return (
     <div>
       <label className="block">
-        <span className="etiqueta block text-gris">Estatus del envío</span>
+        <span className="etiqueta block pb-1 text-gris">Estatus del envío</span>
         <select
           aria-label={`Estatus del envío del pedido ${numero}`}
           value={valor}
@@ -28,7 +29,7 @@ export function EstatusEntrega({ id, numero, entrega }: { id: string; numero: st
               startTransition(() => setResultado(r));
             });
           }}
-          className="campo min-h-11"
+          className={`min-h-11 w-full border px-2.5 text-base font-semibold ${tonos[tonoEntrega[valor]]}`}
         >
           {Object.entries(entregas).map(([valorEntrega, e]) => (
             <option key={valorEntrega} value={valorEntrega}>
@@ -37,7 +38,7 @@ export function EstatusEntrega({ id, numero, entrega }: { id: string; numero: st
           ))}
         </select>
       </label>
-      <p role="status" className={`text-base ${resultado?.ok ? "text-olivo" : "text-[#9b2c1f]"}`}>
+      <p role="status" className={`${resultado?.ok ? "text-[#375518]" : "text-[#9b2c1f]"}`}>
         {guardando ? "" : resultado?.mensaje}
       </p>
     </div>

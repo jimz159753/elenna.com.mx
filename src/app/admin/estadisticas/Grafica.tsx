@@ -52,8 +52,8 @@ export function Grafica({ serie, periodo }: { serie: Punto[]; periodo: Periodo }
 
   if (maximo === 0)
     return (
-      <figure className="pt-12">
-        <figcaption className="text-3xl">Piezas vendidas por {grupo}</figcaption>
+      <figure className="mt-4 border border-linea bg-white p-4 sm:p-6">
+        <figcaption className="text-lg font-semibold">Piezas vendidas por {grupo}</figcaption>
         <p className="pt-3 text-gris">Todavía no hay ventas en este periodo.</p>
       </figure>
     );
@@ -66,16 +66,16 @@ export function Grafica({ serie, periodo }: { serie: Punto[]; periodo: Periodo }
   const mejor = serie.findIndex((s) => s.piezas === maximo);
 
   return (
-    <figure className="pt-12">
+    <figure className="mt-4 border border-linea bg-white p-4 sm:p-6">
       <figcaption>
-        <span className="block text-3xl">Piezas vendidas por {grupo}</span>
+        <span className="block text-lg font-semibold">Piezas vendidas por {grupo}</span>
         <span className="block pt-1 text-gris">
           Lo más alto: {piezas(maximo)}, {nombrar(serie[mejor].inicio).toLowerCase()}
         </span>
       </figcaption>
 
-      <div className="mt-8 grid grid-cols-[auto_1fr] gap-x-3">
-        <div aria-hidden className="relative w-6 text-right text-base lining-nums tabular-nums text-gris">
+      <div className="mt-10 grid grid-cols-[auto_1fr] gap-x-3">
+        <div aria-hidden className="relative w-6 text-right text-sm tabular-nums text-gris">
           {marcas.map((m) => (
             <span key={m} className="absolute right-0 translate-y-1/2" style={{ bottom: `${(m / tope) * 100}%` }}>
               {m}
@@ -94,8 +94,8 @@ export function Grafica({ serie, periodo }: { serie: Punto[]; periodo: Periodo }
           <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible text-olivo">
             <defs>
               <linearGradient id="relleno-ventas" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="currentColor" stopOpacity="0.28" />
-                <stop offset="1" stopColor="currentColor" stopOpacity="0.02" />
+                <stop offset="0" stopColor="currentColor" stopOpacity="0.4" />
+                <stop offset="1" stopColor="currentColor" stopOpacity="0.04" />
               </linearGradient>
             </defs>
             <path d={`${linea}L${puntos[puntos.length - 1].x},100L${puntos[0].x},100Z`} fill="url(#relleno-ventas)" />
@@ -128,17 +128,17 @@ export function Grafica({ serie, periodo }: { serie: Punto[]; periodo: Periodo }
                 />
                 <span
                   aria-hidden
-                  className={`pointer-events-none absolute bottom-full z-10 mb-2 hidden whitespace-nowrap bg-tinta px-3.5 py-2.5 text-base text-white group-hover:block group-focus:block ${i < serie.length / 2 ? "left-0" : "right-0"}`}
+                  className={`pointer-events-none absolute bottom-full z-10 mb-2 hidden whitespace-nowrap bg-tinta px-3.5 py-2.5 text-white group-hover:block group-focus:block ${i < serie.length / 2 ? "left-0" : "right-0"}`}
                 >
                   <span className="etiqueta block text-arena">{nombrar(s.inicio)}</span>
-                  <span className="block pt-1 text-xl">{piezas(s.piezas)}</span>
+                  <span className="block pt-1 text-base font-semibold">{piezas(s.piezas)}</span>
                   {pesos(s.importe)}
                 </span>
               </li>
             ))}
           </ol>
         </div>
-        <div aria-hidden className="relative col-start-2 mt-2 h-6 text-base text-gris">
+        <div aria-hidden className="relative col-start-2 mt-2 h-6 text-sm text-gris">
           {serie.map(
             (s, i) =>
               (serie.length - 1 - i) % cadaCuantas === 0 && (
@@ -152,7 +152,7 @@ export function Grafica({ serie, periodo }: { serie: Punto[]; periodo: Periodo }
 
       <details className="pt-2">
         <summary className="etiqueta enlace py-3.5">Ver los números</summary>
-        <table className="w-full max-w-md text-left lining-nums tabular-nums">
+        <table className="w-full max-w-md text-left tabular-nums">
           <thead>
             <tr className="etiqueta border-b border-tinta text-gris">
               <th scope="col" className="py-2 font-medium">Fecha</th>

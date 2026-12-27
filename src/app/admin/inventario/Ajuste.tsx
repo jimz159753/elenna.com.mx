@@ -4,7 +4,7 @@ import { startTransition, useActionState } from "react";
 import { ajustarExistencias } from "../acciones";
 
 const boton =
-  "etiqueta min-h-11 flex-1 border border-tinta px-3 transition-colors hover:bg-tinta hover:text-white disabled:opacity-50 md:flex-none";
+  "etiqueta min-h-11 flex-1 border border-olivo px-4 transition-colors hover:bg-tinta hover:text-white disabled:opacity-50 md:flex-none";
 
 /** Suma o resta piezas a lo que hay; "Corregir la cantidad" la reemplaza después de un conteo. */
 export function Ajuste({ id, nombre, existencias }: { id: string; nombre: string; existencias: number | null }) {
@@ -31,7 +31,7 @@ export function Ajuste({ id, nombre, existencias }: { id: string; nombre: string
             aria-label={`Piezas de ${nombre} que sumas o restas`}
             className="campo w-16 shrink-0"
           />
-          <button type="submit" name="modo" value="sumar" disabled={ajustando} className={boton}>
+          <button type="submit" name="modo" value="sumar" disabled={ajustando} className={`${boton} bg-olivo text-white`}>
             Sumar
           </button>
           <button type="submit" name="modo" value="restar" disabled={ajustando} className={boton}>
@@ -64,7 +64,7 @@ export function Ajuste({ id, nombre, existencias }: { id: string; nombre: string
           </button>
         </form>
       </details>
-      <p role="status" className={`text-base ${resultado?.ok ? "text-olivo" : "text-[#9b2c1f]"}`}>
+      <p role="status" className={`${resultado?.ok ? "font-medium text-[#375518]" : "text-[#9b2c1f]"}`}>
         {!ajustando && resultado?.mensaje}
       </p>
     </div>

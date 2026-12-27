@@ -8,26 +8,37 @@ import { principales } from "@/lib/catalogo";
 import { obtenerProductos } from "@/lib/productos";
 import { sitio } from "@/lib/sitio";
 
+const VERTICAL = "(max-aspect-ratio: 1/1)";
+const CON_MOVIMIENTO = "(prefers-reduced-motion: no-preference)";
+
 function Portada() {
-  const comun = { alt: "Bolsa Nido de piel camel sobre un pedestal, frente a un arco de barro", quality: 85 };
-  const movil = getImageProps({ ...comun, src: "/img/editorial/hero-movil.webp", width: 1200, height: 1900, sizes: "100vw" });
+  // La foto es el primer cuadro del video: se ve al instante y el video sigue desde ahí.
+  const comun = { alt: "Manos de un artesano enrollando una piel color camel sobre una mesa de madera", quality: 85 };
+  const movil = getImageProps({ ...comun, src: "/img/editorial/portada-video-movil.webp", width: 1080, height: 1920, sizes: "100vw" });
   const { props } = getImageProps({
     ...comun,
-    src: "/img/editorial/hero.webp",
-    width: 2400,
-    height: 1350,
+    src: "/img/editorial/portada-video.webp",
+    width: 1920,
+    height: 1080,
     sizes: "100vw",
     loading: "eager",
     fetchPriority: "high",
   });
   return (
     <EscenaPortada className="relative h-svh min-h-[34rem] overflow-hidden bg-[#a5704f] text-white">
-      <picture data-foto className="absolute inset-0">
-        <source media="(max-aspect-ratio: 1/1)" srcSet={movil.props.srcSet} sizes="100vw" />
-        {/* eslint-disable-next-line jsx-a11y/alt-text -- alt viene en props */}
-        <img {...props} className="acercar absolute inset-0 size-full object-cover" />
-      </picture>
-      <div className="absolute inset-0 bg-linear-to-t from-black/45 via-black/5 to-black/15" />
+      <div data-foto className="absolute inset-0">
+        <picture>
+          <source media={VERTICAL} srcSet={movil.props.srcSet} sizes="100vw" />
+          {/* eslint-disable-next-line jsx-a11y/alt-text -- alt viene en props */}
+          <img {...props} className="absolute inset-0 size-full object-cover" />
+        </picture>
+        {/* Quien pide menos movimiento no descarga ningún video: se queda con la foto. */}
+        <video autoPlay muted loop playsInline aria-hidden className="absolute inset-0 size-full object-cover">
+          <source media={`${CON_MOVIMIENTO} and ${VERTICAL}`} src="/video/portada-celular.mp4" type="video/mp4" />
+          <source media={CON_MOVIMIENTO} src="/video/portada-escritorio.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div className="absolute inset-0 bg-linear-to-t from-black/50 via-black/10 to-black/40" />
       <div data-texto className="absolute bottom-10 left-5 right-5 lg:bottom-14 lg:left-11">
         <h1 data-titulo className="titular text-[clamp(2.4rem,4.2vw,4.2rem)] uppercase">Piel y lino</h1>
         <p data-linea className="mt-2 text-xl lg:text-2xl">

@@ -148,15 +148,6 @@
   }
 }
 
-.acercar {
-  animation: acercar 9s cubic-bezier(0.2, 0.6, 0.2, 1) both;
-}
-@keyframes acercar {
-  from {
-    transform: scale(1.06);
-  }
-}
-
 /* Las palabras se recortan con holgura para no cortar acentos ni colas de letras */
 .palabra-mask {
   margin: -0.2em -0.06em;
@@ -176,9 +167,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .acercar {
-    animation: none;
-  }
   .panel,
   .panel::backdrop {
     transition: none;

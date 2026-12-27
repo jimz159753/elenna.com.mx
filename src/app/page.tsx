@@ -1,10 +1,9 @@
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Desfile } from "@/components/Desfile";
 import { Aparece, EscenaPortada, Flota, Paralaje, Titulo } from "@/components/Movimiento";
 import { Tarjeta } from "@/components/Tarjeta";
-import { principales } from "@/lib/catalogo";
+import { deColeccion, principales } from "@/lib/catalogo";
 import { obtenerProductos } from "@/lib/productos";
 import { sitio } from "@/lib/sitio";
 
@@ -106,18 +105,15 @@ const collage = [
   { src: "/img/productos/andrea-verde-g1.webp", foto: RECORTADA, clase: "bg-lienzo bottom-[4%] right-[6%] w-[36%] lg:right-0 lg:bottom-auto lg:top-[22%] lg:w-[18%]", r: 6.5 },
 ];
 
-async function DesfilePortada() {
-  const productos = principales(await obtenerProductos());
-  if (!productos.length) return null;
-  // Con pocos productos se repite la lista para que la fila siempre llene la pantalla.
-  return <Desfile productos={productos} repeticiones={Math.ceil(12 / productos.length)} />;
-}
+const PIEZAS_PORTADA = 8;
 
-async function Seleccion() {
-  const productos = principales(await obtenerProductos());
-  return productos.slice(0, 6).map((p, i) => (
-    <Aparece as="li" key={p.slug} retraso={i * 0.09} className="w-[62%] shrink-0 snap-center sm:w-[36%] lg:w-auto">
-      <Tarjeta producto={p} compraRapida sizes="(min-width: 64rem) 16vw, 62vw" />
+async function CuadriculaPortada() {
+  const bolsas = deColeccion(await obtenerProductos(), "bolsas");
+  // Primero un color de cada modelo; otros colores completan las filas.
+  const piezas = [...new Set([...principales(bolsas), ...bolsas])].slice(0, PIEZAS_PORTADA);
+  return piezas.map((p, i) => (
+    <Aparece as="li" key={p.slug} retraso={(i % 4) * 0.08}>
+      <Tarjeta producto={p} compraRapida />
     </Aparece>
   ));
 }
@@ -127,37 +123,38 @@ export default function Inicio() {
     <>
       <Portada />
 
-      <section className="pt-20 text-center lg:pt-24">
-        <h2 className="titular text-[clamp(2.6rem,7.2vw,7.5rem)] uppercase text-olivo">
+      <section className="px-3 pb-14 pt-20 lg:pb-20 lg:pt-24">
+        <h2 className="titular text-center text-[clamp(2.6rem,7.2vw,7.5rem)] uppercase text-olivo">
           <Link href="/coleccion/bolsas" className="transition-opacity hover:opacity-50">
             <Titulo as="span">La colección</Titulo>
           </Link>
         </h2>
-        <div className="mt-10 lg:mt-14">
-          <Suspense fallback={<div className="h-57 lg:h-72" />}>
-            <DesfilePortada />
-          </Suspense>
-        </div>
-      </section>
-
-      <section aria-label="Selección" className="mt-6 bg-olivo px-3 py-10 text-arena lg:px-20 lg:py-12">
-        <ul data-grupo className="sin-barra -mx-3 flex snap-x gap-2.5 overflow-x-auto px-3 lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-6 lg:overflow-visible lg:px-0">
-          <Suspense fallback={<li className="aspect-[4/7] w-[62%] shrink-0 sm:w-[36%] lg:w-auto" />}>
-            <Seleccion />
+        <ul data-grupo className="mt-10 grid grid-cols-2 gap-x-2.5 gap-y-10 lg:mt-14 lg:grid-cols-4 lg:gap-y-14">
+          <Suspense
+            fallback={Array.from({ length: PIEZAS_PORTADA }, (_, i) => (
+              <li key={i} className="pb-16">
+                <div className="aspect-[4/5] bg-lienzo" />
+              </li>
+            ))}
+          >
+            <CuadriculaPortada />
           </Suspense>
         </ul>
+        <p className="mt-12 text-center lg:mt-16">
+          <Link href="/coleccion/bolsas" className="etiqueta enlace inline-block py-2">
+            Ver todas las bolsas
+          </Link>
+        </p>
       </section>
 
-      <div className="mt-6">
-        <Editorial
-          src="/img/editorial/editorial-piel.webp"
-          alt="Bolsas Alma camel y Duna vino sobre pedestales verde olivo"
-          titulo="La piel"
-          texto="Bolsas que mejoran con los años"
-          href="/coleccion/bolsas"
-          posicion="object-[76%_50%]"
-        />
-      </div>
+      <Editorial
+        src="/img/editorial/editorial-piel.webp"
+        alt="Bolsas Alma camel y Duna vino sobre pedestales verde olivo"
+        titulo="La piel"
+        texto="Bolsas que mejoran con los años"
+        href="/coleccion/bolsas"
+        posicion="object-[76%_50%]"
+      />
 
       <ul className="grid grid-cols-2 gap-2.5 px-3 py-12 lg:grid-cols-4 lg:py-16">
         {mosaico.map((m, i) => (

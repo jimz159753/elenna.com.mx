@@ -41,13 +41,3 @@ export const Flecha = ({ className = "size-6" }: Props) => (
     <path d="m9 5 7 7-7 7" />
   </svg>
 );
-export const Pausa = ({ className = "size-4" }: Props) => (
-  <svg {...base} className={className}>
-    <path d="M9 6v12M15 6v12" />
-  </svg>
-);
-export const Reproducir = ({ className = "size-4" }: Props) => (
-  <svg {...base} className={className}>
-    <path d="M8 5.5v13l10.5-6.5z" />
-  </svg>
-);

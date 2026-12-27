@@ -20,7 +20,7 @@ const sans = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--fuente-s
 
 export const metadata: Metadata = {
   metadataBase: new URL(sitio.url),
-  title: { default: "ELENNA | Bolsas de piel y ropa de lino", template: "%s | ELENNA" },
+  title: { default: "ELENNA | Bolsas de piel", template: "%s | ELENNA" },
   description: sitio.descripcion,
   openGraph: { siteName: sitio.nombre, locale: "es_MX", type: "website", images: ["/img/editorial/hero.webp"] },
   robots: sitio.publicada ? undefined : { index: false, follow: false },

@@ -66,14 +66,9 @@ export const colecciones = {
     descripcion: "Bolsas de piel ELENNA: de mano, al hombro y cruzadas.",
     editorial: { src: "/img/editorial/mosaico-1.webp", alt: "Bolsa de piel camel sobre un pedestal rojo vino" },
   },
-  ropa: {
-    titulo: "Ropa de lino",
-    descripcion: "Vestidos, camisas, faldas, pantalones y kimonos de lino ELENNA.",
-    editorial: { src: "/img/editorial/duo-2.webp", alt: "Vestido y kimono de lino colgados en un perchero" },
-  },
   todo: {
     titulo: "Toda la colección",
-    descripcion: "Todas las piezas de piel y lino de ELENNA.",
+    descripcion: "Todas las piezas de piel de ELENNA.",
     editorial: { src: "/img/editorial/mosaico-3.webp", alt: "Jarrón de barro con espigas secas frente a un arco" },
   },
 } as const;

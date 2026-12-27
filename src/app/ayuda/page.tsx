@@ -26,7 +26,6 @@ const temas = [
     titulo: "Cuidados",
     parrafos: [
       "Piel: límpiala con un paño suave y seco. Si se moja, déjala secar a la sombra, sin calor directo.",
-      "Lino: lava en frío, seca a la sombra y plancha todavía húmedo si lo prefieres liso.",
     ],
   },
 ];

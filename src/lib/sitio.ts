@@ -5,7 +5,7 @@
 export const sitio = {
   nombre: "ELENNA",
   url: "https://elenna.com.mx",
-  descripcion: "Bolsas de piel y ropa de lino con aire boho.",
+  descripcion: "Bolsas de piel con aire boho.",
   instagram: "https://instagram.com/elenna.com.mx",
   instagramUsuario: "@elenna.com.mx",
   /** Cámbialo a true al lanzar: mientras sea false, los buscadores no indexan la tienda. */

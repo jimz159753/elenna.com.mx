@@ -4,8 +4,6 @@ import { sitio } from "@/lib/sitio";
 const columnas: [string, string][][] = [
   [
     ["/coleccion/bolsas", "Bolsas de piel"],
-    ["/coleccion/ropa", "Ropa de lino"],
-    ["/coleccion/todo", "Toda la colección"],
   ],
   [
     ["/nuestra-historia", "Nuestra historia"],

@@ -29,7 +29,7 @@ function Resultados({ texto, alCerrar }: { texto: string; alCerrar: () => void }
           ? "Para empezar"
           : resultados.length
             ? `${resultados.length} ${resultados.length === 1 ? "resultado" : "resultados"}`
-            : "No encontramos nada con esas palabras. Prueba con un color o un tipo de prenda."}
+            : "No encontramos nada con esas palabras. Prueba con un color o un tipo de bolsa."}
       </p>
       <ul className="grid grid-cols-2 gap-x-2.5 gap-y-8 md:grid-cols-4">
         {resultados.slice(0, 8).map((p) => (

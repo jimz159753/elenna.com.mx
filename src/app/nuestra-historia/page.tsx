@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Aparece, Lectura, Paralaje, Titulo } from "@/components/Movimiento";
 
-export const metadata: Metadata = { title: "Nuestra historia", description: "Piel y lino: los dos materiales de ELENNA." };
+export const metadata: Metadata = { title: "Nuestra historia", description: "La piel, el material de ELENNA." };
 
 // Texto PROVISIONAL: sustitúyelo por la historia real de la marca.
 const capitulos = [
@@ -15,15 +15,6 @@ const capitulos = [
     alt: "Acercamiento a una costura sobre piel camel",
     href: "/coleccion/bolsas",
     enlace: "Ver bolsas",
-  },
-  {
-    titulo: "El lino",
-    texto:
-      "Respira, cae y se arruga con gracia. Lo cortamos amplio para que acompañe el movimiento y combine con todo lo demás, también con lo que ya tienes en casa.",
-    src: "/img/textura/lino-crudo.webp",
-    alt: "Acercamiento a la trama de un lino crudo",
-    href: "/coleccion/ropa",
-    enlace: "Ver ropa",
   },
 ];
 
@@ -39,7 +30,7 @@ export default function NuestraHistoria() {
         </Titulo>
       </div>
       <Lectura className="mx-auto max-w-3xl px-5 py-20 text-center text-2xl leading-snug text-olivo lg:py-28 lg:text-4xl">
-        ELENNA nace de dos materiales que mejoran con el uso. Curtir, tejer y coser con calma, para que cada pieza dure.
+        ELENNA nace de un material que mejora con el uso. Curtir, cortar y coser con calma, para que cada pieza dure.
       </Lectura>
       {capitulos.map((c, i) => (
         <section key={c.titulo} className="grid items-center lg:grid-cols-2">

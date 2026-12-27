@@ -22,15 +22,6 @@ const menus: { id: Coleccion; nombre: string; fotos: { src: string; alt: string 
       { src: "/img/editorial/duo-1.webp", alt: "Bolsa Brisa arena" },
     ],
   },
-  {
-    id: "ropa",
-    nombre: "Ropa de lino",
-    fotos: [
-      { src: "/img/editorial/duo-2.webp", alt: "Vestido Marea terracota" },
-      { src: "/img/editorial/mosaico-2.webp", alt: "Blusa Salvia olivo" },
-      { src: "/img/pdp/camisa-crudo.webp", alt: "Camisa Bruma cruda" },
-    ],
-  },
 ];
 
 type PropsEnlaces = { coleccion: Coleccion; alElegir: () => void };
@@ -153,9 +144,6 @@ export function Cabecera() {
                   <span className={submenu === m.id ? "underline underline-offset-8" : ""}>{m.nombre}</span>
                 </Link>
               ))}
-              <Link href="/coleccion/todo" onMouseEnter={cerrar} className="flex h-full items-center">
-                Ver todo
-              </Link>
             </nav>
           </div>
 
@@ -238,14 +226,6 @@ export function Cabecera() {
                 </ul>
               </details>
             ))}
-            <Link
-              data-entra
-              href="/coleccion/todo"
-              onClick={() => setMovil(false)}
-              className="block border-b border-linea py-4 text-3xl"
-            >
-              Toda la colección
-            </Link>
           </nav>
           <ul className="etiqueta mt-auto space-y-1 pt-10">
             {[

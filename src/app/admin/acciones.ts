@@ -128,36 +128,28 @@ async function avisarExistencia(productoId: string, mensaje: string): Promise<Re
   }
 }
 
-/** Suma, resta o corrige la cantidad sin borrar una venta que entre al mismo tiempo. */
-export async function ajustarExistencias(_previo: Resultado, form: FormData): Promise<Resultado> {
+/** Reemplaza la cantidad, salvo que haya cambiado mientras tanto (por ejemplo, por una venta). */
+export async function corregirExistencias(_previo: Resultado, form: FormData): Promise<Resultado> {
   if (!(await esAdmin())) return error(SESION_VENCIDA);
   const id = String(form.get("id") ?? "");
-  const modo = form.get("modo");
   const n = aExistencias(String(form.get("piezas") ?? "").trim());
-  if (n === undefined || (modo !== "corregir" && !n)) return error("Escribe cuántas piezas.");
+  if (n === undefined) return error("La cantidad debe ser un número entero, o quedar vacía.");
+  const previas = aExistencias(String(form.get("previas") ?? "")) ?? null;
 
   let p: { existencias: number | null; activo: boolean } | undefined;
   try {
-    if (modo === "corregir") {
-      const previas = aExistencias(String(form.get("previas") ?? "")) ?? null;
-      [p] = await db()<{ existencias: number | null; activo: boolean }[]>`
-        update productos set existencias = ${n}
-        where id = ${id} and existencias is not distinct from ${previas}::int returning existencias, activo`;
-    } else {
-      const cambio = modo === "restar" ? -Number(n) : Number(n);
-      [p] = await db()<{ existencias: number; activo: boolean }[]>`
-        update productos set existencias = existencias + ${cambio}
-        where id = ${id} and existencias + ${cambio} between 0 and 999999 returning existencias, activo`;
-    }
+    [p] = await db()<{ existencias: number | null; activo: boolean }[]>`
+      update productos set existencias = ${n}
+      where id = ${id} and existencias is not distinct from ${previas}::int returning existencias, activo`;
   } catch (e) {
-    console.error("No se pudo ajustar la cantidad", e);
+    console.error("No se pudo corregir la cantidad", e);
     return error("No se pudo guardar. Inténtalo de nuevo.");
   }
   refresh();
-  if (!p) return error(modo === "restar" ? "No hay tantas piezas disponibles." : "La cantidad cambió. Revísala e inténtalo de nuevo.");
+  if (!p) return error("La cantidad cambió. Revísala e inténtalo de nuevo.");
   const quedan = p.existencias === null ? "Sin límite" : p.existencias === 1 ? "Queda 1" : `Quedan ${p.existencias}`;
   const mensaje = `Guardado. ${quedan}.`;
-  return modo !== "restar" && p.activo && p.existencias !== 0 ? avisarExistencia(id, mensaje) : { ok: true, mensaje };
+  return p.activo && p.existencias !== 0 ? avisarExistencia(id, mensaje) : { ok: true, mensaje };
 }
 
 /**

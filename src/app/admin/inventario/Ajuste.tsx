@@ -1,53 +1,29 @@
 "use client";
 
 import { startTransition, useActionState } from "react";
-import { ajustarExistencias } from "../acciones";
+import { corregirExistencias } from "../acciones";
 
-const boton =
-  "etiqueta min-h-11 flex-1 border border-olivo px-4 transition-colors hover:bg-tinta hover:text-white disabled:opacity-50 md:flex-none";
-
-/** Suma o resta piezas a lo que hay; "Corregir la cantidad" la reemplaza después de un conteo. */
+/** Reemplaza la cantidad disponible; vacía es sin límite. */
 export function Ajuste({ id, nombre, existencias }: { id: string; nombre: string; existencias: number | null }) {
-  const [resultado, ajustar, ajustando] = useActionState(ajustarExistencias, null);
-  const enviar = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const datos = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
-    startTransition(() => ajustar(datos));
-  };
+  const [resultado, corregir, guardando] = useActionState(corregirExistencias, null);
   return (
     <div>
-      {existencias !== null && (
-        <form onSubmit={enviar} className="flex items-center gap-2">
-          <input type="hidden" name="id" value={id} />
-          <input
-            name="piezas"
-            type="number"
-            inputMode="numeric"
-            required
-            min={1}
-            max={999999}
-            step={1}
-            defaultValue={1}
-            aria-label={`Piezas de ${nombre} que sumas o restas`}
-            className="campo w-16 shrink-0"
-          />
-          <button type="submit" name="modo" value="sumar" disabled={ajustando} className={`${boton} bg-olivo text-white`}>
-            Sumar
-          </button>
-          <button type="submit" name="modo" value="restar" disabled={ajustando} className={boton}>
-            Restar
-          </button>
-        </form>
-      )}
-      <details>
-        <summary className="etiqueta enlace py-3.5">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const datos = new FormData(e.currentTarget);
+          startTransition(() => corregir(datos));
+        }}
+      >
+        <input type="hidden" name="id" value={id} />
+        <input type="hidden" name="previas" value={existencias ?? ""} />
+        <label htmlFor={`cantidad-${id}`} className="etiqueta block pb-1 text-gris">
           {existencias === null ? "Poner una cantidad" : "Corregir la cantidad"}
-        </summary>
-        <form onSubmit={enviar} className="flex items-center gap-2 pb-2">
-          <input type="hidden" name="id" value={id} />
-          <input type="hidden" name="previas" value={existencias ?? ""} />
+        </label>
+        <div className="flex items-center gap-2">
           <input
             key={existencias}
+            id={`cantidad-${id}`}
             name="piezas"
             type="number"
             inputMode="numeric"
@@ -59,13 +35,17 @@ export function Ajuste({ id, nombre, existencias }: { id: string; nombre: string
             aria-label={`Cantidad exacta de ${nombre}; vacía es sin límite`}
             className="campo w-28 shrink-0 placeholder:text-gris"
           />
-          <button type="submit" name="modo" value="corregir" disabled={ajustando} className={boton}>
+          <button
+            type="submit"
+            disabled={guardando}
+            className="etiqueta min-h-11 flex-1 border border-olivo bg-olivo px-4 text-white transition-colors hover:bg-tinta disabled:opacity-50"
+          >
             Guardar
           </button>
-        </form>
-      </details>
-      <p role="status" className={`${resultado?.ok ? "font-medium text-[#375518]" : "text-[#9b2c1f]"}`}>
-        {!ajustando && resultado?.mensaje}
+        </div>
+      </form>
+      <p role="status" className={resultado?.ok ? "font-medium text-[#375518]" : "text-[#9b2c1f]"}>
+        {!guardando && resultado?.mensaje}
       </p>
     </div>
   );

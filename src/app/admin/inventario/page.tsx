@@ -101,7 +101,7 @@ async function Contenido() {
     <>
       <Navegacion actual="/admin/inventario" />
       <Nota>
-        Suma las piezas que te lleguen y registra las que vendas en persona, para descontarlas y contarlas en Estadísticas. Usa Restar solo si una pieza se daña o se pierde. Las ventas en línea se descuentan solas, y una pieza queda apartada mientras la pagan.
+        Corrige la cantidad cuando te lleguen piezas o si una se daña o se pierde. Las que vendas en persona regístralas como venta, para descontarlas y contarlas en Estadísticas. Las ventas en línea se descuentan solas, y una pieza queda apartada mientras la pagan.
         {avisos.some((a) => a.medio === "correo") &&
           !hayCorreo() &&
           " Los avisos por correo se mandan a mano hasta que conectes el envío automático."}

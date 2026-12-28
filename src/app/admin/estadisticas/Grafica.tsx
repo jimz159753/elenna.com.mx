@@ -1,5 +1,6 @@
+import { conColor } from "@/lib/catalogo";
 import { pesos } from "@/lib/sitio";
-import { periodos, type Periodo } from "@/lib/ventas";
+import { MAX_DETALLE, periodos, type Periodo, type VentaDetalle } from "@/lib/ventas";
 
 type Punto = { inicio: string; piezas: number; importe: number };
 
@@ -9,6 +10,8 @@ const formato = (opciones: Intl.DateTimeFormatOptions) => new Intl.DateTimeForma
 const dia = formato({ day: "numeric", month: "short" });
 const mes = formato({ month: "short" });
 const mesLargo = formato({ month: "long", year: "numeric" });
+
+const fechaHora = new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Mexico_City" });
 
 const MARCAS_FECHA = 6;
 
@@ -39,7 +42,7 @@ function curva(p: { x: number; y: number }[]) {
     .join("");
 }
 
-export function Grafica({ serie, periodo }: { serie: Punto[]; periodo: Periodo }) {
+export function Grafica({ serie, detalle, periodo }: { serie: Punto[]; detalle: VentaDetalle[]; periodo: Periodo }) {
   const { unidad, grupo } = periodos[periodo];
   const maximo = Math.max(...serie.map((s) => s.piezas));
   const corta = (inicio: string) => (unidad === "month" ? mes : dia).format(new Date(inicio));
@@ -152,26 +155,30 @@ export function Grafica({ serie, periodo }: { serie: Punto[]; periodo: Periodo }
 
       <details className="pt-2">
         <summary className="etiqueta enlace py-3.5">Ver los números</summary>
-        <table className="w-full max-w-md text-left tabular-nums">
+        <table className="mt-2 w-full text-left tabular-nums">
           <thead>
             <tr className="etiqueta border-b border-tinta text-gris">
-              <th scope="col" className="py-2 font-medium">Fecha</th>
-              <th scope="col" className="py-2 text-right font-medium">Piezas</th>
+              <th scope="col" className="py-2 pr-4 font-medium">Fecha y hora</th>
+              <th scope="col" className="py-2 pr-4 font-medium">Producto</th>
+              <th scope="col" className="py-2 pr-4 text-right font-medium">Piezas</th>
               <th scope="col" className="py-2 text-right font-medium">Importe</th>
             </tr>
           </thead>
           <tbody>
-            {serie
-              .filter((s) => s.piezas > 0)
-              .map((s) => (
-                <tr key={s.inicio} className="border-b border-linea">
-                  <th scope="row" className="py-2 font-normal">{nombrar(s.inicio)}</th>
-                  <td className="py-2 text-right">{s.piezas}</td>
-                  <td className="py-2 text-right">{pesos(s.importe)}</td>
-                </tr>
-              ))}
+            {detalle.map((v, i) => (
+              <tr key={i} className="border-b border-linea align-top">
+                <td className="py-2 pr-4">{fechaHora.format(v.fecha)}</td>
+                <th scope="row" className="py-2 pr-4 font-medium">
+                  {conColor(v)}
+                  <span className="block text-sm font-normal text-gris">{v.en_persona ? "En persona" : "En línea"}</span>
+                </th>
+                <td className="py-2 pr-4 text-right">{v.cantidad}</td>
+                <td className="py-2 text-right">{pesos(v.importe)}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
+        {detalle.length === MAX_DETALLE && <p className="pt-3 text-gris">Se muestran las {MAX_DETALLE} ventas más recientes.</p>}
       </details>
     </figure>
   );

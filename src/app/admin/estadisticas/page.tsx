@@ -71,7 +71,7 @@ async function Contenido({ searchParams }: Props) {
         <Cifra nombre="Pedidos en línea pagados" valor={String(v.totalPedidos)} />
       </dl>
 
-      <Grafica serie={v.serie} periodo={periodo} />
+      <Grafica serie={v.serie} detalle={v.detalle} periodo={periodo} />
 
       <section className="mt-4 border border-linea bg-white p-4 sm:p-6">
         <h2 className="text-lg font-semibold">Lo más vendido</h2>

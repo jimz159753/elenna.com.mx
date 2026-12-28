@@ -17,6 +17,13 @@ export type VentaProducto = {
   id: string; nombre: string; color: string | null; activo: boolean;
   piezas: number; importe: number;
 };
+/** Un producto vendido, con la hora en que se pagó o se registró. */
+export type VentaDetalle = {
+  fecha: Date; nombre: string; color: string | null;
+  cantidad: number; importe: number; en_persona: boolean;
+};
+export const MAX_DETALLE = 500;
+
 // Mercado Pago pone el prefijo ORDTST a las órdenes hechas con credenciales de prueba.
 const marcaPrueba = () => db()`coalesce(p.mp_order_id like 'ORDTST%', false)`;
 
@@ -31,14 +38,14 @@ export async function leerVentas(periodo: Periodo, conPruebas: boolean) {
 
   // Una fila por producto vendido, de los dos canales.
   const vendido = sql`(
-    select l.producto_id, p.pagado as fecha, l.cantidad, l.cantidad::bigint * l.precio as importe, false as en_persona
+    select l.producto_id, l.nombre, l.color, p.pagado as fecha, l.cantidad, l.cantidad::bigint * l.precio as importe, false as en_persona
     from pedidos p join pedido_lineas l on l.pedido_id = p.id where ${contado}
     union all
-    select p.producto_id, p.vendida, p.cantidad, p.cantidad::bigint * p.precio, true
+    select p.producto_id, p.nombre, p.color, p.vendida, p.cantidad, p.cantidad::bigint * p.precio, true
     from ventas_en_persona p
     where p.anulada is null and p.vendida >= ${primerDia} at time zone ${ZONA})`;
 
-  const [productos, serie, [totales]] = await Promise.all([
+  const [productos, serie, [totales], detalle] = await Promise.all([
     sql<VentaProducto[]>`
       select pr.id, pr.nombre, pr.color, pr.activo,
              coalesce(v.piezas, 0)::int as piezas, coalesce(v.importe, 0)::float8 as importe
@@ -60,11 +67,15 @@ export async function leerVentas(periodo: Periodo, conPruebas: boolean) {
       select count(*) filter (where ${contado})::int as pedidos,
              count(*) filter (where p.estado = 'pagado' and ${delPeriodo} and ${esPrueba})::int as pruebas
       from pedidos p`,
+    sql<VentaDetalle[]>`
+      select t.fecha, t.nombre, t.color, t.cantidad, t.importe::float8 as importe, t.en_persona
+      from ${vendido} t order by t.fecha desc, t.nombre, t.color limit ${MAX_DETALLE}`,
   ]);
 
   return {
     productos,
     serie,
+    detalle,
     totalPedidos: totales.pedidos,
     pruebas: totales.pruebas,
     // De la serie y no de los productos: incluye piezas de productos que ya no existen.

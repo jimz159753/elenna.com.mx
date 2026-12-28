@@ -28,6 +28,10 @@ function traducir(estado: string | undefined): EstadoPago {
  * Devuelve el id del pedido, o null si la orden no es de la tienda.
  */
 export async function sincronizarPedido(ordenId: string) {
+  // Órdenes de otros canales de la misma cuenta (terminal, links de pago) y avisos de prueba: no son de la tienda.
+  const [propio] = await db()`select 1 from pedidos where mp_order_id = ${ordenId}`;
+  if (!propio) return null;
+
   const orden = await ordenes().get({ id: ordenId });
   const estado = traducir(orden.status);
   const detalle = [orden.status, orden.status_detail].filter(Boolean).join(":");
@@ -35,7 +39,6 @@ export async function sincronizarPedido(ordenId: string) {
   return db().begin(async (tx) => {
     const [pedido] = await tx<{ id: string; estado: EstadoPago; total: number }[]>`
       select id, estado, total from pedidos where mp_order_id = ${ordenId} for update`;
-    // Órdenes de otros canales de la misma cuenta (terminal, links de pago): no son de la tienda.
     if (!pedido) return null;
     if (orden.external_reference !== pedido.id || Number(orden.total_amount).toFixed(2) !== importe(pedido.total))
       throw new Error(`La orden ${ordenId} no coincide con el pedido ${pedido.id}`);

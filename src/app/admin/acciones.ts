@@ -109,7 +109,19 @@ export async function guardarProducto(_previo: Resultado, form: FormData): Promi
 async function avisarExistencia(productoId: string, mensaje: string): Promise<Resultado> {
   try {
     const n = await enviarCorreosPendientes(productoId);
-    return { ok: true, mensaje: n ? `${mensaje} Correos de aviso enviados: ${n}.` : mensaje };
+    const [{ porWhatsapp }] = await db()<{ porWhatsapp: number }[]>`
+      select count(*)::int as "porWhatsapp" from avisos_existencia
+      where producto_id = ${productoId} and medio = 'whatsapp' and avisado is null`;
+    return {
+      ok: true,
+      mensaje: [
+        mensaje,
+        n > 0 && `Correos de aviso enviados: ${n}.`,
+        porWhatsapp > 0 && `Falta escribir por WhatsApp a ${porWhatsapp === 1 ? "1 persona" : `${porWhatsapp} personas`}. Abre este producto en Inventario.`,
+      ]
+        .filter(Boolean)
+        .join(" "),
+    };
   } catch (e) {
     console.error("No se pudieron enviar los avisos", e);
     return error(`${mensaje} Los correos de aviso no salieron y siguen pendientes en Inventario.`);

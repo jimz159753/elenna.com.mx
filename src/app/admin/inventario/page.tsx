@@ -39,7 +39,7 @@ function Avisos({ avisos, producto: p }: { avisos: Aviso[]; producto: ProductoIn
           const enlace =
             a.medio === "whatsapp"
               ? `https://wa.me/${a.contacto}?text=${texto}`
-              : `mailto:${encodeURIComponent(a.contacto)}?subject=${encodeURIComponent(`${p.nombre} ya está disponible`)}&body=${texto}`;
+              : `mailto:${encodeURIComponent(a.contacto)}?subject=${encodeURIComponent(`${conColor(p)} ya está disponible`)}&body=${texto}`;
           return (
             <li key={a.id} className="flex flex-wrap items-center gap-x-5 border-b border-linea py-1">
               <span className="min-w-0 flex-1 break-all">{a.medio === "whatsapp" ? `+${a.contacto}` : a.contacto}</span>

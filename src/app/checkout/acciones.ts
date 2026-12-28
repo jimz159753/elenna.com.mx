@@ -1,8 +1,12 @@
 "use server";
 
+import { cookies } from "next/headers";
+import { apartadas, COOKIE_PEDIDO, esIdPedido, MINUTOS_APARTADO } from "@/lib/apartados";
 import type { Producto } from "@/lib/catalogo";
 import { db, hayBaseDeDatos } from "@/lib/db";
+import { dentroDelLimite } from "@/lib/limite";
 import { hayCobro, importe, ordenes, urlTienda } from "@/lib/mercadopago";
+import { cerrarPedido } from "@/lib/pedidos";
 import { obtenerProductos } from "@/lib/productos";
 import { calcularEnvio, sitio } from "@/lib/sitio";
 import { CAMPOS, ESTADOS, type EstadoPedido } from "./campos";
@@ -35,22 +39,59 @@ async function leerLineas(json: FormDataEntryValue | null): Promise<Linea[] | nu
   return lineas;
 }
 
-/** Guarda el pedido como pendiente y crea la orden en Mercado Pago. Devuelve la página de pago. */
+/**
+ * Pedidos sin pagar cuyo apartado ya venció y que, si se pagaran, le quitarían las piezas a `pedidoId`.
+ * Su página de pago puede seguir abierta.
+ */
+const rivales = (pedidoId: string) => db()<{ id: string; mp_order_id: string | null }[]>`
+  select distinct r.id, r.mp_order_id, r.creado
+  from pedido_lineas mia
+  join productos p on p.id = mia.producto_id
+  join pedido_lineas suya on suya.producto_id = p.id
+  join pedidos r on r.id = suya.pedido_id
+  where mia.pedido_id = ${pedidoId} and r.id <> ${pedidoId} and p.existencias is not null
+    and r.estado in ('pendiente', 'fallido') and (r.apartado_hasta is null or r.apartado_hasta <= now())
+    and p.existencias - ${apartadas()} < suya.cantidad
+  order by r.creado desc limit 20`;
+
+/** Comprueba que las piezas de `pedidoId` siguen alcanzando junto con lo apartado por los demás. */
+async function alcanzan(pedidoId: string) {
+  const [falta] = await db()`
+    select 1 from productos p
+    where p.id in (select producto_id from pedido_lineas where pedido_id = ${pedidoId})
+      and p.existencias < ${apartadas()} limit 1`;
+  return !falta;
+}
+
+/** Aparta las piezas, guarda el pedido como pendiente y crea la orden en Mercado Pago. Devuelve la página de pago. */
 async function iniciarPago(valores: Record<string, string>, lineas: Linea[], subtotal: number) {
   const envio = calcularEnvio(subtotal);
   const total = subtotal + envio;
+
+  // Si vuelve a empezar, su intento anterior no debe quitarle la pieza ni poder pagarse aparte.
+  const galletas = await cookies();
+  const anterior = galletas.get(COOKIE_PEDIDO)?.value;
+  if (esIdPedido(anterior)) {
+    const [p] = await db()<{ mp_order_id: string | null }[]>`
+      select mp_order_id from pedidos where id = ${anterior} and estado in ('pendiente', 'fallido')`;
+    if (p) await cerrarPedido(anterior, p.mp_order_id);
+  }
+
+  const slugs = [...new Set(lineas.map((l) => l.producto.slug))];
   const id = await db().begin(async (tx) => {
-    for (const l of lineas) {
-      const pedidas = lineas.filter((x) => x.producto.slug === l.producto.slug).reduce((n, x) => n + x.cantidad, 0);
-      const [p] = await tx<
-        { existencias: number | null }[]
-      >`select existencias from productos where slug = ${l.producto.slug}`;
-      if (p.existencias !== null && p.existencias < pedidas) return null;
+    // El bloqueo pone en fila a quienes compran la misma pieza; lo apartado se cuenta después de obtenerlo.
+    await tx`select 1 from productos where slug = any(${slugs}) order by id for update`;
+    const libres = await tx<{ slug: string; libres: number | null }[]>`
+      select p.slug, p.existencias - ${apartadas()} as libres from productos p where p.slug = any(${slugs})`;
+    for (const p of libres) {
+      const pedidas = lineas.filter((l) => l.producto.slug === p.slug).reduce((n, l) => n + l.cantidad, 0);
+      if (p.libres !== null && p.libres < pedidas) return null;
     }
     const [pedido] = await tx<{ id: string }[]>`
-      insert into pedidos (correo, nombre, apellidos, telefono, calle, interior, colonia, cp, ciudad, estado_mx, subtotal, envio, total)
+      insert into pedidos (correo, nombre, apellidos, telefono, calle, interior, colonia, cp, ciudad, estado_mx, subtotal, envio, total, apartado_hasta)
       values (${valores.correo}, ${valores.nombre}, ${valores.apellidos}, ${valores.telefono}, ${valores.calle}, ${valores.interior},
-              ${valores.colonia}, ${valores.cp}, ${valores.ciudad}, ${valores.estado}, ${subtotal}, ${envio}, ${total})
+              ${valores.colonia}, ${valores.cp}, ${valores.ciudad}, ${valores.estado}, ${subtotal}, ${envio}, ${total},
+              now() + make_interval(mins => ${MINUTOS_APARTADO}))
       returning id`;
     for (const { producto: p, talla, cantidad } of lineas)
       await tx`
@@ -59,6 +100,30 @@ async function iniciarPago(valores: Record<string, string>, lineas: Linea[], sub
     return pedido.id;
   });
   if (!id) return null;
+  try {
+    const abiertos = await rivales(id);
+    if (abiertos.length) {
+      await Promise.all(abiertos.map((r) => cerrarPedido(r.id, r.mp_order_id)));
+      if (!(await alcanzan(id))) {
+        await cerrarPedido(id, null);
+        return null;
+      }
+    }
+    const url = await crearOrden(id, valores, lineas, envio, total);
+    galletas.set(COOKIE_PEDIDO, id, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: MINUTOS_APARTADO * 60,
+    });
+    return url;
+  } catch (e) {
+    await cerrarPedido(id, null).catch(() => {});
+    throw e;
+  }
+}
+
+async function crearOrden(id: string, valores: Record<string, string>, lineas: Linea[], envio: number, total: number) {
 
   // La tienda no tiene cuentas: cuenta como registro el primer pedido hecho con ese correo, que puede ser este.
   const [{ registro }] = await db()<{ registro: Date }[]>`
@@ -125,9 +190,12 @@ export async function crearPedido(_previo: EstadoPedido, form: FormData): Promis
   // Sin credenciales de Mercado Pago la tienda está en modo de prueba: no cobra ni guarda nada.
   if (!hayCobro() || !hayBaseDeDatos()) return { tipo: "prueba", total };
 
+  // Cada intento aparta piezas: el límite evita que alguien vacíe la tienda sin comprar.
+  if (!(await dentroDelLimite("pagar", 20, 15))) return error("Hiciste muchos intentos seguidos. Espera 15 minutos.");
+
   try {
     const url = await iniciarPago(valores, lineas, subtotal);
-    return url ? { tipo: "pagar", url } : error("Ya no quedan suficientes piezas de algo en tu bolsa.");
+    return url ? { tipo: "pagar", url } : error("Ya no quedan suficientes piezas de algo en tu bolsa, o alguien más las está pagando. Inténtalo más tarde.");
   } catch (e) {
     console.error("No se pudo iniciar el pago", e);
     return error("No pudimos abrir el pago. Inténtalo de nuevo en unos minutos; no se hizo ningún cobro.");

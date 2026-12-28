@@ -1,5 +1,6 @@
 "use server";
 
+import { disponibles } from "@/lib/apartados";
 import { hayBaseDeDatos, db } from "@/lib/db";
 import { normalizarContacto, type Medio } from "@/lib/avisos";
 import { dentroDelLimite } from "@/lib/limite";
@@ -17,7 +18,7 @@ export async function pedirAviso(_previo: EstadoAviso, form: FormData): Promise<
 
   try {
     const [p] = await db()<{ id: string; existencias: number | null }[]>`
-      select id, existencias from productos where slug = ${String(form.get("slug"))} and activo`;
+      select id, ${disponibles()} as existencias from productos p where slug = ${String(form.get("slug"))} and activo`;
     if (!p) return { tipo: "error", mensaje: "Esta pieza ya no está en la tienda." };
     if (p.existencias !== 0) return { tipo: "disponible" };
     await db()`

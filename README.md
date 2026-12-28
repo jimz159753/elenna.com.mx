@@ -30,6 +30,7 @@ node --env-file=.env.local db/migrar.mjs
 | `SITIO_URL` | Dirección pública con dominio propio. En Railway se detecta sola si no se define. |
 | `ADMIN_CLAVE` | Clave de 12 caracteres o más para entrar a `/admin`. Sin ella el panel queda cerrado. |
 | `RESEND_API_KEY` y `CORREO_REMITENTE` | Correos con Resend: ticket de compra y avisos de piezas agotadas. Sin ellas no se manda ninguno. |
+| `CORREO_VENTAS` | Correo de la tienda que recibe un aviso por cada venta en línea. Necesita las de Resend. |
 
 En Mercado Pago, configura el Webhook con el evento "Order" y la dirección `https://TU-DOMINIO/api/mercadopago`.
 
@@ -46,6 +47,8 @@ salud (`/api/salud`). Hace falta un servicio PostgreSQL y la variable `DATABASE_
 | Existencias | Panel `/admin/inventario` (columna `productos.existencias`) |
 | Avisos de piezas agotadas | Panel `/admin/inventario` (tabla `avisos_existencia`) |
 | Ticket de compra | `src/lib/ticket.ts` |
+| Aviso de venta a la tienda | `src/lib/aviso-venta.ts` |
+| Cuánto se aparta una pieza mientras se paga | `src/lib/apartados.ts` (30 minutos) y `src/lib/pedidos.ts` (efectivo y transferencia) |
 | Ventas por producto | Panel `/admin/estadisticas` (`src/lib/ventas.ts`) |
 | Pedidos pagados y estatus de los envíos | Panel `/admin/pedidos` (`src/lib/entregas.ts`, columna `pedidos.entrega`) |
 | Pedidos | Tablas `pedidos` y `pedido_lineas` |

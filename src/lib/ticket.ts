@@ -5,23 +5,23 @@ import { db } from "./db";
 import { urlTienda } from "./mercadopago";
 import { precio, sitio } from "./sitio";
 
-type Pedido = {
+export type Pedido = {
   id: string; numero: string; correo: string; nombre: string; apellidos: string; telefono: string;
   calle: string; interior: string; colonia: string; cp: string; ciudad: string; estado_mx: string;
   subtotal: number; envio: number; total: number; pagado: Date;
 };
-type Linea = { nombre: string; color: string | null; talla: string | null; precio: number; cantidad: number };
+export type Linea = { nombre: string; color: string | null; talla: string | null; precio: number; cantidad: number };
 
-const escapar = (s: string) =>
+export const escapar = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-const fecha = new Intl.DateTimeFormat("es-MX", {
+export const fecha = new Intl.DateTimeFormat("es-MX", {
   dateStyle: "long",
   timeStyle: "short",
   timeZone: "America/Mexico_City",
 });
 
-const detalle = (l: Linea) =>
+export const detalle = (l: Linea) =>
   [l.color && (colores[l.color]?.nombre ?? l.color), l.talla && `Talla ${l.talla}`, `${l.cantidad} × ${precio(l.precio)}`]
     .filter(Boolean)
     .join(", ");

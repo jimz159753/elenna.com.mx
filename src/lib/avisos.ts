@@ -1,4 +1,5 @@
 import "server-only";
+import { disponibles } from "./apartados";
 import { enviarCorreos, hayCorreo } from "./correo";
 import { db } from "./db";
 import { urlTienda } from "./mercadopago";
@@ -32,7 +33,7 @@ export async function enviarCorreosPendientes(productoId: string) {
     const lote = await db()<{ id: string; contacto: string; nombre: string; slug: string }[]>`
       update avisos_existencia a set avisado = now()
       from productos p
-      where p.id = a.producto_id and p.activo and p.existencias is distinct from 0
+      where p.id = a.producto_id and p.activo and ${disponibles()} is distinct from 0
         and a.id in (select id from avisos_existencia
                      where producto_id = ${productoId} and medio = 'correo' and avisado is null
                      order by id limit 100 for update skip locked)
@@ -57,4 +58,11 @@ export async function enviarCorreosPendientes(productoId: string) {
     }
     enviados += lote.length;
   }
+}
+
+/** Al cancelarse un pedido, avisa a quienes esperaban las piezas que tenía apartadas. */
+export async function avisarPiezasSueltas(pedidoId: string) {
+  const productos = await db()<{ producto_id: string }[]>`
+    select distinct producto_id from pedido_lineas where pedido_id = ${pedidoId} and producto_id is not null`;
+  for (const p of productos) await enviarCorreosPendientes(p.producto_id);
 }

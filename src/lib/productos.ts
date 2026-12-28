@@ -1,21 +1,28 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { cache } from "react";
+import { COOKIE_PEDIDO, disponibles, esIdPedido } from "./apartados";
 import { colores, type Coleccion, type Producto } from "./catalogo";
 import { db, hayBaseDeDatos } from "./db";
 import { productosDemo } from "./productos-demo";
 
 type Fila = Omit<Producto, "edicion" | "agotado">;
 
-/** Productos activos, una sola consulta por petición. Sin DATABASE_URL en desarrollo, usa los de ejemplo. */
+/**
+ * Productos activos, una sola consulta por petición. `existencias` ya descuenta lo que otros clientes están pagando.
+ * Sin DATABASE_URL en desarrollo, usa los de ejemplo.
+ */
 export const obtenerProductos = cache(async (): Promise<Producto[]> => {
   await connection();
   if (!hayBaseDeDatos() && process.env.NODE_ENV === "development") return productosDemo;
+  const ultimo = (await cookies()).get(COOKIE_PEDIDO)?.value;
   const filas = await db()<Fila[]>`
     select slug, modelo, nombre, coleccion, tipo, color, precio, descripcion, detalles, tallas,
-           imagen, escena, textura, fotos, existencias
-    from productos where activo order by orden, id`;
+           imagen, escena, textura, fotos,
+           ${disponibles(esIdPedido(ultimo) ? ultimo : null)} as existencias
+    from productos p where activo order by orden, id`;
   return filas.map((p) => ({ ...p, edicion: edicion(p.coleccion, p.color), agotado: p.existencias === 0 }));
 });
 

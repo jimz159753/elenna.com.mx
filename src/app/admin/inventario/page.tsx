@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Foto } from "@/components/Foto";
+import { apartadas } from "@/lib/apartados";
 import { textoAviso, type Aviso } from "@/lib/avisos";
 import { conColor } from "@/lib/catalogo";
 import { hayCorreo } from "@/lib/correo";
@@ -14,7 +15,7 @@ export const metadata: Metadata = { title: "Inventario", robots: { index: false,
 
 type ProductoInventario = {
   id: string; slug: string; nombre: string; color: string | null; imagen: string | null;
-  existencias: number | null; activo: boolean;
+  existencias: number | null; apartadas: number; activo: boolean;
 };
 
 /** Con esta cantidad o menos, el producto se marca para reponerlo. */
@@ -57,7 +58,7 @@ function Avisos({ avisos, producto: p }: { avisos: Aviso[]; producto: ProductoIn
   );
 }
 
-function Disponibles({ existencias: n }: { existencias: number | null }) {
+function Disponibles({ existencias: n, apartadas }: { existencias: number | null; apartadas: number }) {
   if (n === null) return (
     <p>
       <Insignia tono="gris">Sin límite</Insignia>
@@ -69,6 +70,11 @@ function Disponibles({ existencias: n }: { existencias: number | null }) {
       <Insignia tono={n === 0 ? "rojo" : n <= POCAS ? "naranja" : "verde"}>
         {n === 0 ? "Agotado" : n <= POCAS ? "Quedan pocas" : "Disponibles"}
       </Insignia>
+      {apartadas > 0 && (
+        <span className="block pt-1.5 text-sm text-gris">
+          {apartadas === 1 ? "1 apartada, la están pagando" : `${apartadas} apartadas, las están pagando`}
+        </span>
+      )}
     </p>
   );
 }
@@ -79,7 +85,7 @@ async function Contenido() {
 
   const [productos, avisos] = await Promise.all([
     db()<ProductoInventario[]>`
-      select id, slug, nombre, color, imagen, existencias, activo from productos order by orden, id`,
+      select id, slug, nombre, color, imagen, existencias, ${apartadas()} as apartadas, activo from productos p order by orden, id`,
     db()<Aviso[]>`
       select id, producto_id, medio, contacto, creado from avisos_existencia where avisado is null order by creado`,
   ]);
@@ -89,7 +95,7 @@ async function Contenido() {
     <>
       <Navegacion actual="/admin/inventario" />
       <Nota>
-        Suma las piezas que te lleguen y resta las que vendas en persona. Las ventas en línea se descuentan solas.
+        Suma las piezas que te lleguen y resta las que vendas en persona. Las ventas en línea se descuentan solas, y una pieza queda apartada mientras la pagan.
         {avisos.some((a) => a.medio === "correo") &&
           !hayCorreo() &&
           " Los avisos por correo se mandan a mano hasta que conectes el envío automático."}
@@ -112,7 +118,7 @@ async function Contenido() {
                   <span className="mr-2">{conColor(p)}</span>
                   {!p.activo && <Insignia tono="gris">Oculto</Insignia>}
                 </h2>
-                <Disponibles existencias={p.existencias} />
+                <Disponibles existencias={p.existencias} apartadas={p.apartadas} />
                 <div className="max-md:col-span-full">
                   <Ajuste id={p.id} nombre={conColor(p)} existencias={p.existencias} />
                 </div>

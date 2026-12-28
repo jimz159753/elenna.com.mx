@@ -30,8 +30,12 @@ function Venta({ pedido: p }: { pedido: PedidoVendido }) {
             <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold leading-tight">
               Pedido {p.numero}
               {p.prueba && <Insignia tono="gris">Prueba</Insignia>}
+              {p.sin_existencias && p.estado === "pagado" && <Insignia tono="rojo">Faltan piezas</Insignia>}
             </h2>
             <p className="pt-0.5 text-gris">{fechaHora.format(p.pagado)}</p>
+            {p.sin_existencias && p.estado === "pagado" && (
+              <p className="pt-1 text-[#8a2618]">Se pagó cuando ya no quedaban suficientes. Revisa si puedes surtirlo.</p>
+            )}
           </div>
           <div className="min-w-0 break-words">
             {p.lineas.map((l, i) => (

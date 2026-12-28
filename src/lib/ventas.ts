@@ -65,7 +65,7 @@ export async function leerVentas(periodo: Periodo, conPruebas: boolean) {
 }
 
 export type PedidoVendido = {
-  id: string; numero: string; estado: "pagado" | "reembolsado"; entrega: Entrega; pagado: Date; prueba: boolean;
+  id: string; numero: string; estado: "pagado" | "reembolsado"; entrega: Entrega; pagado: Date; prueba: boolean; sin_existencias: boolean;
   nombre: string; apellidos: string; correo: string; telefono: string;
   calle: string; interior: string; colonia: string; cp: string; ciudad: string; estado_mx: string;
   subtotal: number; envio: number; total: number;
@@ -89,7 +89,7 @@ export async function leerPedidos(entrega: Entrega | null, conPruebas: boolean) 
       select count(*)::int as pruebas from pedidos p
       where p.pagado is not null and p.estado in ('pagado', 'reembolsado') and ${marcaPrueba()}`,
     sql<PedidoVendido[]>`
-      select p.id, p.numero, p.estado, p.entrega, p.pagado, ${marcaPrueba()} as prueba,
+      select p.id, p.numero, p.estado, p.entrega, p.pagado, p.sin_existencias, ${marcaPrueba()} as prueba,
              p.nombre, p.apellidos, p.correo, p.telefono, p.calle, p.interior, p.colonia, p.cp, p.ciudad, p.estado_mx,
              p.subtotal, p.envio, p.total,
              (select coalesce(json_agg(json_build_object('nombre', l.nombre, 'color', l.color, 'talla', l.talla,

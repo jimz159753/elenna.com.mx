@@ -110,7 +110,7 @@ export function Formulario({ cobroActivo }: { cobroActivo: boolean }) {
         <h2 className="mb-3 mt-12 text-2xl">Pago</h2>
         <p className="border border-linea p-5 text-gris">
           {cobroActivo
-            ? "Pagas en la página segura de Mercado Pago, con las formas de pago que ahí aparezcan. Después regresas a la tienda."
+            ? "Pagas en la página segura de Mercado Pago, con las formas de pago que ahí aparezcan. Después regresas a la tienda. Te apartamos las piezas 30 minutos."
             : "Aquí se abrirá Mercado Pago cuando se conecte la cuenta."}
         </p>
       </div>

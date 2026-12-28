@@ -1,6 +1,7 @@
 import { InvalidWebhookSignatureError, WebhookSignatureValidator } from "mercadopago";
+import { enviarCorreosDePago } from "@/lib/aviso-venta";
+import { avisarPiezasSueltas } from "@/lib/avisos";
 import { sincronizarPedido } from "@/lib/pedidos";
-import { enviarTicket } from "@/lib/ticket";
 
 /** Avisos de Mercado Pago (Webhooks, evento "Order"). */
 export async function POST(peticion: Request) {
@@ -39,9 +40,10 @@ export async function POST(peticion: Request) {
   }
 
   if (tipo === "order" && dataId) {
-    const pedidoId = await sincronizarPedido(dataId);
-    // Si el correo falla, la respuesta es un error y Mercado Pago repite el aviso más tarde.
-    if (pedidoId) await enviarTicket(pedidoId);
+    const pedido = await sincronizarPedido(dataId);
+    // Si un correo falla, la respuesta es un error y Mercado Pago repite el aviso más tarde.
+    if (pedido?.estado === "pagado") await enviarCorreosDePago(pedido.id);
+    if (pedido?.estado === "cancelado") await avisarPiezasSueltas(pedido.id);
   }
   return new Response(null, { status: 200 });
 }

@@ -49,6 +49,7 @@ salud (`/api/salud`). Hace falta un servicio PostgreSQL y la variable `DATABASE_
 | Ticket de compra | `src/lib/ticket.ts` |
 | Aviso de venta a la tienda | `src/lib/aviso-venta.ts` |
 | Cuánto se aparta una pieza mientras se paga | `src/lib/apartados.ts` (30 minutos) y `src/lib/pedidos.ts` (efectivo y transferencia) |
+| Ventas en persona | Panel `/admin/inventario` (tabla `ventas_en_persona`) |
 | Ventas por producto | Panel `/admin/estadisticas` (`src/lib/ventas.ts`) |
 | Pedidos pagados y estatus de los envíos | Panel `/admin/pedidos` (`src/lib/entregas.ts`, columna `pedidos.entrega`) |
 | Pedidos | Tablas `pedidos` y `pedido_lineas` |

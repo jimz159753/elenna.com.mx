@@ -63,8 +63,12 @@ async function Contenido({ searchParams }: Props) {
 
       <dl className="grid grid-cols-2 gap-3 pt-5 max-sm:[&>:first-child]:col-span-full sm:grid-cols-3">
         <Cifra nombre="Vendido" valor={pesos(v.importe)} nota="Sin contar envíos" />
-        <Cifra nombre="Piezas vendidas" valor={String(v.piezas)} />
-        <Cifra nombre="Pedidos pagados" valor={String(v.totalPedidos)} />
+        <Cifra
+          nombre="Piezas vendidas"
+          valor={String(v.piezas)}
+          nota={v.piezasEnPersona > 0 ? `En línea: ${v.piezas - v.piezasEnPersona}. En persona: ${v.piezasEnPersona}` : undefined}
+        />
+        <Cifra nombre="Pedidos en línea pagados" valor={String(v.totalPedidos)} />
       </dl>
 
       <Grafica serie={v.serie} periodo={periodo} />

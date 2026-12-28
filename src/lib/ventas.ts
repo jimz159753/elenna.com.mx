@@ -20,7 +20,7 @@ export type VentaProducto = {
 // Mercado Pago pone el prefijo ORDTST a las órdenes hechas con credenciales de prueba.
 const marcaPrueba = () => db()`coalesce(p.mp_order_id like 'ORDTST%', false)`;
 
-/** Ventas pagadas del periodo. Los importes son de productos, sin envío, en centavos. */
+/** Ventas del periodo: en línea pagadas y en persona. Los importes son de productos, sin envío, en centavos. */
 export async function leerVentas(periodo: Periodo, conPruebas: boolean) {
   const sql = db();
   const { unidad, anteriores, paso } = periodos[periodo];
@@ -29,23 +29,32 @@ export async function leerVentas(periodo: Periodo, conPruebas: boolean) {
   const delPeriodo = sql`p.pagado >= ${primerDia} at time zone ${ZONA}`;
   const contado = sql`p.estado = 'pagado' and ${delPeriodo} ${conPruebas ? sql`` : sql`and not ${esPrueba}`}`;
 
+  // Una fila por producto vendido, de los dos canales.
+  const vendido = sql`(
+    select l.producto_id, p.pagado as fecha, l.cantidad, l.cantidad::bigint * l.precio as importe, false as en_persona
+    from pedidos p join pedido_lineas l on l.pedido_id = p.id where ${contado}
+    union all
+    select p.producto_id, p.vendida, p.cantidad, p.cantidad::bigint * p.precio, true
+    from ventas_en_persona p
+    where p.anulada is null and p.vendida >= ${primerDia} at time zone ${ZONA})`;
+
   const [productos, serie, [totales]] = await Promise.all([
     sql<VentaProducto[]>`
       select pr.id, pr.nombre, pr.color, pr.activo,
              coalesce(v.piezas, 0)::int as piezas, coalesce(v.importe, 0)::float8 as importe
       from productos pr
-      left join (select l.producto_id, sum(l.cantidad) as piezas, sum(l.cantidad * l.precio) as importe
-                 from pedidos p join pedido_lineas l on l.pedido_id = p.id
-                 where ${contado} group by l.producto_id) v on v.producto_id = pr.id
+      left join (select t.producto_id, sum(t.cantidad) as piezas, sum(t.importe) as importe
+                 from ${vendido} t group by t.producto_id) v on v.producto_id = pr.id
       order by piezas desc, pr.orden, pr.id`,
-    sql<{ inicio: string; piezas: number; importe: number }[]>`
+    sql<{ inicio: string; piezas: number; importe: number; en_persona: number }[]>`
       select to_char(g.inicio, 'YYYY-MM-DD') as inicio,
-             coalesce(v.piezas, 0)::int as piezas, coalesce(v.importe, 0)::float8 as importe
+             coalesce(v.piezas, 0)::int as piezas, coalesce(v.importe, 0)::float8 as importe,
+             coalesce(v.en_persona, 0)::int as en_persona
       from generate_series(${primerDia}, now() at time zone ${ZONA}, ${paso}::interval) as g(inicio)
-      left join (select date_trunc(${unidad}, p.pagado at time zone ${ZONA}) as inicio,
-                        sum(l.cantidad) as piezas, sum(l.cantidad * l.precio) as importe
-                 from pedidos p join pedido_lineas l on l.pedido_id = p.id
-                 where ${contado} group by 1) v on v.inicio = g.inicio
+      left join (select date_trunc(${unidad}, t.fecha at time zone ${ZONA}) as inicio,
+                        sum(t.cantidad) as piezas, sum(t.importe) as importe,
+                        sum(t.cantidad) filter (where t.en_persona) as en_persona
+                 from ${vendido} t group by 1) v on v.inicio = g.inicio
       order by g.inicio`,
     sql<{ pedidos: number; pruebas: number }[]>`
       select count(*) filter (where ${contado})::int as pedidos,
@@ -60,9 +69,19 @@ export async function leerVentas(periodo: Periodo, conPruebas: boolean) {
     pruebas: totales.pruebas,
     // De la serie y no de los productos: incluye piezas de productos que ya no existen.
     piezas: serie.reduce((n, s) => n + s.piezas, 0),
+    piezasEnPersona: serie.reduce((n, s) => n + s.en_persona, 0),
     importe: serie.reduce((n, s) => n + s.importe, 0),
   };
 }
+
+export type VentaEnPersona = { id: string; nombre: string; color: string | null; precio: number; cantidad: number; vendida: Date };
+
+export const MAX_EN_PERSONA = 20;
+
+/** Las ventas en persona más recientes, sin las anuladas. */
+export const leerVentasEnPersona = () => db()<VentaEnPersona[]>`
+  select id, nombre, color, precio, cantidad, vendida from ventas_en_persona
+  where anulada is null order by vendida desc, id desc limit ${MAX_EN_PERSONA}`;
 
 export type PedidoVendido = {
   id: string; numero: string; estado: "pagado" | "reembolsado"; entrega: Entrega; pagado: Date; prueba: boolean; sin_existencias: boolean;

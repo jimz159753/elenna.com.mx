@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { abrirSesion, cerrarSesion, claveCorrecta, esAdmin } from "@/lib/admin";
+import { apartadas } from "@/lib/apartados";
 import { enviarCorreosPendientes } from "@/lib/avisos";
 import { colores, tipos, type Coleccion } from "@/lib/catalogo";
 import { db } from "@/lib/db";
@@ -145,6 +146,71 @@ export async function ajustarExistencias(_previo: Resultado, form: FormData): Pr
   const quedan = p.existencias === null ? "Sin límite" : p.existencias === 1 ? "Queda 1" : `Quedan ${p.existencias}`;
   const mensaje = `Guardado. ${quedan}.`;
   return modo !== "restar" && p.activo && p.existencias !== 0 ? avisarExistencia(id, mensaje) : { ok: true, mensaje };
+}
+
+/**
+ * Registra piezas vendidas en persona y las descuenta. Las apartadas también se pueden vender: la pieza ya salió.
+ * Si esa compra en línea se paga después, el pedido queda marcado como "Faltan piezas".
+ */
+export async function registrarVentaEnPersona(form: FormData): Promise<Resultado> {
+  if (!(await esAdmin())) return error(SESION_VENCIDA);
+  const id = String(form.get("id") ?? "");
+  const cantidad = aExistencias(String(form.get("piezas") ?? "").trim());
+  if (!cantidad) return error("Escribe cuántas piezas vendiste.");
+  const precio = aCentavos(String(form.get("precio") ?? ""));
+  if (!precio) return error("Revisa el precio. Ejemplo: 855.00");
+
+  let resultado: Resultado;
+  try {
+    resultado = await db().begin(async (tx) => {
+      const [p] = await tx<{ nombre: string; color: string | null; existencias: number | null }[]>`
+        select nombre, color, existencias from productos where id = ${id} for update`;
+      if (!p) return error("Este producto ya no existe.");
+      if (p.existencias !== null && p.existencias < cantidad)
+        return error(`Solo hay ${p.existencias} en el inventario. Si vendiste más, corrige primero la cantidad.`);
+      const [{ apartadas: enPago }] = await tx<{ apartadas: number }[]>`
+        select ${apartadas()} as apartadas from productos p where id = ${id}`;
+      await tx`update productos set existencias = existencias - ${cantidad} where id = ${id}`;
+      await tx`
+        insert into ventas_en_persona (producto_id, nombre, color, precio, cantidad, descontada)
+        values (${id}, ${p.nombre}, ${p.color}, ${precio}, ${cantidad}, ${p.existencias !== null})`;
+      if (p.existencias === null) return { ok: true, mensaje: "Venta registrada. Sigue sin límite." };
+      const quedan = p.existencias - cantidad;
+      const mensaje = `Venta registrada. ${quedan === 1 ? "Queda 1" : `Quedan ${quedan}`}.`;
+      return {
+        ok: true,
+        mensaje: quedan < enPago ? `${mensaje} Alguien está pagando en línea una pieza que ya no alcanza. Si paga, su pedido dirá "Faltan piezas".` : mensaje,
+      };
+    });
+  } catch (e) {
+    console.error("No se pudo registrar la venta en persona", e);
+    return error("No se pudo guardar. Inténtalo de nuevo.");
+  }
+  refresh();
+  return resultado;
+}
+
+/** Quita una venta en persona de las cifras y devuelve sus piezas al inventario, si se habían descontado. */
+export async function anularVentaEnPersona(id: string): Promise<Resultado> {
+  if (!(await esAdmin())) return error(SESION_VENCIDA);
+  let p: { id: string; existencias: number | null; activo: boolean } | undefined;
+  try {
+    p = await db().begin(async (tx) => {
+      const [v] = await tx<{ producto_id: string | null; cantidad: number; descontada: boolean }[]>`
+        update ventas_en_persona set anulada = now()
+        where id = ${String(id)} and anulada is null returning producto_id, cantidad, descontada`;
+      if (!v?.producto_id || !v.descontada) return undefined;
+      const [producto] = await tx<{ id: string; existencias: number | null; activo: boolean }[]>`
+        update productos set existencias = existencias + ${v.cantidad} where id = ${v.producto_id}
+        returning id, existencias, activo`;
+      return producto;
+    });
+  } catch (e) {
+    console.error("No se pudo anular la venta en persona", e);
+    return error("No se pudo anular. Inténtalo de nuevo.");
+  }
+  refresh();
+  return p?.activo && p.existencias ? avisarExistencia(p.id, "Venta anulada.") : { ok: true, mensaje: "Venta anulada." };
 }
 
 /** Cambia el paso del envío de un pedido pagado. No le avisa al cliente. */

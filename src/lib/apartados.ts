@@ -20,5 +20,6 @@ export const apartadas = (propio: string | null = null) => db()`
    where l.producto_id = p.id and a.estado in ('pendiente', 'fallido') and a.apartado_hasta > now()
      and (a.pago_en_curso or a.id is distinct from ${propio}::uuid))`;
 
-/** SQL: piezas del producto `p` que se pueden vender ahora; null = sin límite. */
-export const disponibles = (propio: string | null = null) => db()`greatest(p.existencias - ${apartadas(propio)}, 0)`;
+/** SQL: piezas del producto `p` que se pueden vender ahora; null = sin límite (`greatest` ignora los nulos). */
+export const disponibles = (propio: string | null = null) => db()`
+  case when p.existencias is not null then greatest(p.existencias - ${apartadas(propio)}, 0) end`;
